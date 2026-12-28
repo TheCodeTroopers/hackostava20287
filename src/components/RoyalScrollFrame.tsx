@@ -263,7 +263,7 @@ export function ComingSoonFeatureTiles({ compact = false }: { compact?: boolean 
         <div
           key={line1}
           data-reveal="feature-tile"
-          className={`flex flex-col items-center justify-center text-center rounded-[14px] border border-[#BA8142]/75 bg-[#F8E5C1]/70 backdrop-blur-[1px] shadow-[0_4px_12px_-6px_rgba(64,26,10,0.22),inset_0_1px_0_rgba(255,246,222,0.7)] transition-transform duration-300 hover:-translate-y-1 will-change-transform ${
+          className={`flex flex-col items-center justify-center text-center rounded-[14px] border border-[#BA8142]/75 bg-[#F8E5C1]/85 sm:bg-[#F8E5C1]/70 sm:backdrop-blur-[1px] shadow-[0_4px_12px_-6px_rgba(64,26,10,0.22),inset_0_1px_0_rgba(255,246,222,0.7)] transition-transform duration-300 hover:-translate-y-1 ${
             compact ? "px-2 py-2.5" : "px-2.5 py-2.5 lg:py-3"
           }`}
         >

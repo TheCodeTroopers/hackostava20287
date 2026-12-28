@@ -315,7 +315,7 @@ export function GlimpseView({
         <button
           type="button"
           onClick={onBack}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#EAB874]/55 bg-[#2F0607]/80 px-3 py-1.5 text-[11px] sm:text-xs font-bold tracking-wide text-[#FBE9CA] backdrop-blur-sm hover:border-[#FFE4A4] hover:bg-[#5C0607] hover:text-white transition-colors cursor-pointer"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#EAB874]/55 bg-[#2F0607]/90 sm:bg-[#2F0607]/80 px-3 py-1.5 text-[11px] sm:text-xs font-bold tracking-wide text-[#FBE9CA] sm:backdrop-blur-sm hover:border-[#FFE4A4] hover:bg-[#5C0607] hover:text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back</span>
@@ -1000,11 +1000,10 @@ export function GlimpseView({
                   className="absolute inset-0 bg-[linear-gradient(180deg,#E7BE82_0%,#F5DCAC_26%,#F2CC8F_60%,#E4B36F_100%)]"
                 />
                 <div
-                  className="absolute inset-0 opacity-[0.46]"
+                  className="absolute inset-0 opacity-[0.3]"
                   style={{
                     backgroundImage: `url('${GLIMPSE_ASSETS.parchment}')`,
                     backgroundSize: "340px 340px",
-                    mixBlendMode: "multiply",
                   }}
                 />
                 <div
@@ -1022,8 +1021,7 @@ export function GlimpseView({
                   <img
                     src="/assets/coming-soon-backdrop.jpg"
                     alt=""
-                    className="w-full h-[196px] xs:h-[214px] object-cover object-bottom select-none"
-                    style={{ filter: "saturate(1.22) contrast(1.1) brightness(0.96) sepia(0.04)" }}
+                    className="w-full h-[196px] xs:h-[214px] object-cover object-bottom select-none brightness-[0.97] saturate-[1.16]"
                   />
                 </div>
               </div>
@@ -1228,7 +1226,7 @@ export function GlimpseView({
                             transform:
                               "translate(-96%, -50%) perspective(480px) rotateY(22deg) skewY(-2deg) scale(0.86)",
                           }}
-                          className="absolute left-1/2 top-1/2 w-[42%] aspect-[4/3] rounded-[11px] overflow-hidden border-[2px] border-[#F0BD68] shadow-[0_8px_18px_rgba(40,12,4,0.45)] opacity-95 transition-all duration-500 cursor-pointer"
+                          className="absolute left-1/2 top-1/2 w-[42%] aspect-[4/3] rounded-[11px] overflow-hidden border-[2px] border-[#F0BD68] shadow-[0_8px_18px_rgba(40,12,4,0.45)] opacity-95 transition-[transform,opacity] duration-300 ease-out cursor-pointer"
                         >
                           <CarouselPhotoImg
                             photo={GLIMPSE_PHOTOS[prevMobileIdx]}
@@ -1242,7 +1240,7 @@ export function GlimpseView({
                           type="button"
                           onClick={() => setLightboxIndex(mobileIndex)}
                           aria-label={`Open full view: ${GLIMPSE_PHOTOS[mobileIndex].caption}`}
-                          className="relative z-20 w-[68%] xs:w-[70%] aspect-[3/2] rounded-[12px] overflow-hidden border-[2.5px] border-[#F8CD78] shadow-[0_12px_26px_rgba(46,12,4,0.52),0_0_18px_rgba(255,190,88,0.45)] transition-all duration-500 cursor-pointer"
+                          className="relative z-20 w-[68%] xs:w-[70%] aspect-[3/2] rounded-[12px] overflow-hidden border-[2.5px] border-[#F8CD78] shadow-[0_12px_26px_rgba(46,12,4,0.52),0_0_18px_rgba(255,190,88,0.45)] transition-[transform,opacity] duration-300 ease-out cursor-pointer"
                         >
                           <CarouselPhotoImg
                             photo={GLIMPSE_PHOTOS[mobileIndex]}
@@ -1260,7 +1258,7 @@ export function GlimpseView({
                             transform:
                               "translate(-4%, -50%) perspective(480px) rotateY(-22deg) skewY(2deg) scale(0.86)",
                           }}
-                          className="absolute left-1/2 top-1/2 w-[42%] aspect-[4/3] rounded-[11px] overflow-hidden border-[2px] border-[#F0BD68] shadow-[0_8px_18px_rgba(40,12,4,0.45)] opacity-95 transition-all duration-500 cursor-pointer"
+                          className="absolute left-1/2 top-1/2 w-[42%] aspect-[4/3] rounded-[11px] overflow-hidden border-[2px] border-[#F0BD68] shadow-[0_8px_18px_rgba(40,12,4,0.45)] opacity-95 transition-[transform,opacity] duration-300 ease-out cursor-pointer"
                         >
                           <CarouselPhotoImg
                             photo={GLIMPSE_PHOTOS[nextMobileIdx]}
@@ -1292,7 +1290,7 @@ export function GlimpseView({
                                 scheduleResumeMobileCarousel();
                               }}
                               aria-label={`Show photo ${idx + 1}: ${p.caption}`}
-                              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                              className={`h-1.5 rounded-full transition-[width,background-color] duration-300 cursor-pointer ${
                                 idx === mobileIndex
                                   ? "w-6 bg-[#5B0C0E]"
                                   : "w-1.5 bg-[#C89452]/55"
@@ -1319,7 +1317,6 @@ export function GlimpseView({
                       style={{
                         transform: "translateY(-50%) rotate(8.5deg) scale(0.6)",
                         transformOrigin: "center center",
-                        filter: "brightness(0.96) saturate(1.25)",
                       }}
                     >
                       <ScrollRoller position="left" orientation="vertical" />
@@ -1332,7 +1329,6 @@ export function GlimpseView({
                       style={{
                         transform: "translateY(-50%) rotate(-8.5deg) scale(0.6)",
                         transformOrigin: "center center",
-                        filter: "brightness(0.96) saturate(1.25)",
                       }}
                     >
                       <ScrollRoller position="right" orientation="vertical" />
@@ -1407,7 +1403,7 @@ export function GlimpseView({
               );
             }
           }}
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6 bg-[#1C0405]/90 backdrop-blur-md"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6 bg-[#1C0405]/95 sm:bg-[#1C0405]/90 sm:backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1446,7 +1442,7 @@ export function GlimpseView({
                   )
                 }
                 aria-label="Previous photo"
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F2C379]/65 bg-[#2A0506]/80 text-[#FFE8BC] backdrop-blur-sm hover:bg-[#6B1210] transition-colors cursor-pointer"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F2C379]/65 bg-[#2A0506]/90 sm:bg-[#2A0506]/80 text-[#FFE8BC] sm:backdrop-blur-sm hover:bg-[#6B1210] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -1456,7 +1452,7 @@ export function GlimpseView({
                   setLightboxIndex((lightboxIndex + 1) % GLIMPSE_PHOTOS.length)
                 }
                 aria-label="Next photo"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F2C379]/65 bg-[#2A0506]/80 text-[#FFE8BC] backdrop-blur-sm hover:bg-[#6B1210] transition-colors cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F2C379]/65 bg-[#2A0506]/90 sm:bg-[#2A0506]/80 text-[#FFE8BC] sm:backdrop-blur-sm hover:bg-[#6B1210] transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -1600,9 +1596,9 @@ function GlimpseBackdrop({
         }}
       />
 
-      {/* Subtle warm pulsing orange sun horizon aura aligned with painted sun */}
+      {/* Subtle warm pulsing orange sun horizon aura aligned with painted sun (desktop only; mobile arch covers horizon) */}
       <div
-        className="animate-sun-glow absolute right-[17%] bottom-[8%] w-[24vw] max-w-[340px] aspect-square rounded-full"
+        className="hidden lg:block animate-sun-glow absolute right-[17%] bottom-[8%] w-[24vw] max-w-[340px] aspect-square rounded-full"
         style={{
           background:
             "radial-gradient(circle, rgba(255,188,76,0.52) 0%, rgba(255,134,34,0.18) 48%, transparent 74%)",
@@ -1610,11 +1606,11 @@ function GlimpseBackdrop({
         }}
       />
 
-      {/* Whisper-soft specular crest highlight drifting over the painted waves (no solid stripe!) */}
+      {/* Whisper-soft specular crest highlight drifting over the painted waves (desktop only) */}
       <svg
         viewBox="0 0 1600 140"
         preserveAspectRatio="none"
-        className="animate-wave-tide absolute inset-x-0 bottom-0 w-full h-[14vh] min-h-[84px] opacity-20"
+        className="hidden lg:block animate-wave-tide absolute inset-x-0 bottom-0 w-full h-[14vh] min-h-[84px] opacity-20"
         fill="none"
       >
         <path

@@ -202,7 +202,7 @@ export function ScrollExperience({
     const loadWithRetry = (src: string, photoId?: string, attempt = 0): Promise<void> =>
       new Promise<void>((resolve) => {
         const img = new window.Image();
-        img.decoding = "sync";
+        img.decoding = "async";
         img.onload = () => {
           decodedCacheRef.current.push(img);
           if (photoId && !cancelled) {
@@ -536,19 +536,22 @@ export function ScrollExperience({
           );
         }
         if (featureTiles?.length) {
+          const isMobileTiles = !window.matchMedia("(min-width: 768px)").matches;
           tl.fromTo(
             featureTiles,
-            { rotationX: -48, y: 18, scale: 0.88, opacity: 0 },
+            isMobileTiles
+              ? { y: 14, scale: 0.92, opacity: 0 }
+              : { rotationX: -48, y: 18, scale: 0.88, opacity: 0 },
             {
-              rotationX: 0,
+              ...(isMobileTiles ? {} : { rotationX: 0 }),
               y: 0,
               scale: 1,
               opacity: 1,
-              duration: 0.54,
-              stagger: 0.085,
-              ease: "back.out(1.45)",
+              duration: isMobileTiles ? 0.42 : 0.54,
+              stagger: 0.065,
+              ease: "back.out(1.4)",
             },
-            1.22
+            isMobileTiles ? 1.12 : 1.22
           );
         }
         if (outerActions?.length) {
@@ -578,16 +581,25 @@ export function ScrollExperience({
     }
 
     const ctx = gsap.context(() => {
+      // Batch-read all character rects BEFORE any GSAP writes to eliminate forced layout thrashing!
       const boxRect = stageBox.getBoundingClientRect();
+      const measureChar = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.left - boxRect.left + r.width * 0.75,
+          y: r.top - boxRect.top + r.height * 0.76,
+        };
+      };
+      const line1Positions = line1Chars.map(measureChar);
+      const line2Positions = line2Chars.map(measureChar);
 
       gsap.set(storyMetaRef.current, { opacity: 0, y: -8 });
       gsap.set(storyHintRef.current, { opacity: 0, y: 8 });
       gsap.set([...line1Chars, ...line2Chars], {
         opacity: 0,
-        y: 5,
-        scale: 0.78,
-        rotation: -6,
-        clipPath: "inset(-28% 100% -28% -28%)",
+        y: 4,
+        scale: 0.84,
+        rotation: -4,
       });
 
       const tl = gsap.timeline();
@@ -595,18 +607,8 @@ export function ScrollExperience({
 
       tl.to(storyMetaRef.current, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 0);
 
-      // Helper to move quill tip directly onto each character right as its ink stroke lands
-      const getLocalPos = (el: HTMLElement) => {
-        const r = el.getBoundingClientRect();
-        return {
-          x: r.left - boxRect.left + r.width * 0.75,
-          y: r.top - boxRect.top + r.height * 0.76,
-        };
-      };
-
-      const firstChar = line1Chars[0];
-      if (quill && firstChar) {
-        const startPos = getLocalPos(firstChar);
+      const startPos = line1Positions[0];
+      if (quill && startPos) {
         gsap.set(quill, { x: startPos.x - 18, y: startPos.y - 26, opacity: 0, rotation: -18 });
         tl.to(
           quill,
@@ -615,7 +617,7 @@ export function ScrollExperience({
         );
       }
 
-      // Write Line 1 letter by letter with natural calligraphy nib cadence
+      // Write Line 1 letter by letter (GPU-only transform + opacity, zero per-char clipPath!)
       let cursorTime = 0.44;
       line1Chars.forEach((charEl, idx) => {
         const ch = charEl.textContent || "";
@@ -628,16 +630,14 @@ export function ScrollExperience({
             y: 0,
             scale: 1,
             rotation: 0,
-            clipPath: "inset(-28% -28% -28% -28%)",
             duration: 0.16,
             ease: "power2.out",
-            clearProps: "clipPath,willChange",
           },
           cursorTime
         );
 
         if (quill && ch !== " ") {
-          const p = getLocalPos(charEl);
+          const p = line1Positions[idx];
           tl.to(
             quill,
             {
@@ -656,9 +656,8 @@ export function ScrollExperience({
 
       // Lift quill gracefully between Line 1 and Line 2
       cursorTime += 0.2;
-      const firstLine2 = line2Chars[0];
-      if (quill && firstLine2) {
-        const start2 = getLocalPos(firstLine2);
+      const start2 = line2Positions[0];
+      if (quill && start2) {
         tl.to(quill, { y: "-=18", rotation: -22, duration: 0.12, ease: "power1.out" }, cursorTime - 0.18);
         tl.to(
           quill,
@@ -680,16 +679,14 @@ export function ScrollExperience({
             y: 0,
             scale: 1,
             rotation: 0,
-            clipPath: "inset(-28% -28% -28% -28%)",
             duration: 0.14,
             ease: "power2.out",
-            clearProps: "clipPath,willChange",
           },
           cursorTime
         );
 
         if (quill && ch !== " ") {
-          const p = getLocalPos(charEl);
+          const p = line2Positions[idx];
           tl.to(
             quill,
             {
@@ -1038,7 +1035,7 @@ export function ScrollExperience({
     const loadImg = (src: string, photoId?: string): Promise<void> =>
       new Promise<void>((resolve) => {
         const img = new window.Image();
-        img.decoding = "sync";
+        img.decoding = "async";
         img.onload = () => {
           decodedCacheRef.current.push(img);
           if (photoId) {
@@ -1515,8 +1512,11 @@ export function ScrollExperience({
         className="absolute inset-0 maroon-stage overflow-hidden"
       >
         <div className="absolute inset-0 paper-grain-overlay opacity-45" aria-hidden="true" />
-        {/* Crisp antique-gold Coastal Karnataka pen-and-ink etching backdrop */}
-        <MaroonEtchingBackdrop showCompass={preloaderDone || stage !== "sealed"} />
+        {/* Crisp antique-gold Coastal Karnataka pen-and-ink etching backdrop (paused when Glimpse covers screen) */}
+        <MaroonEtchingBackdrop
+          showCompass={preloaderDone || stage !== "sealed"}
+          paused={glimpseState === "open"}
+        />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[72vh] w-[88vw] max-w-5xl rounded-full bg-[radial-gradient(circle,rgba(222,169,117,0.1)_0%,rgba(138,61,5,0.03)_46%,transparent_72%)]"
@@ -1668,7 +1668,7 @@ export function ScrollExperience({
                   type="button"
                   onClick={handleUnseal}
                   disabled={!assetsReady || !hasDropped || stage !== "sealed"}
-                  className="animate-tap-hint inline-flex items-center gap-2 rounded-full border border-[#F0BC72]/80 bg-[#4A0B0A]/85 px-5 sm:px-6 py-2 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.16em] text-[#FFF1D6] leading-[1.3] shadow-[0_0_22px_rgba(232,168,78,0.28),0_8px_18px_rgba(12,2,2,0.55)] backdrop-blur-[2px] hover:border-[#FFE7AD] hover:bg-[#6B1210] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                  className="animate-tap-hint inline-flex items-center gap-2 rounded-full border border-[#F0BC72]/80 bg-[#4A0B0A]/95 sm:bg-[#4A0B0A]/85 px-5 sm:px-6 py-2 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.16em] text-[#FFF1D6] leading-[1.3] shadow-[0_0_22px_rgba(232,168,78,0.28),0_8px_18px_rgba(12,2,2,0.55)] sm:backdrop-blur-[2px] hover:border-[#FFE7AD] hover:bg-[#6B1210] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#F4C878] shrink-0" aria-hidden="true" />
                   <span className="sm:hidden">Tap to Open</span>
@@ -1839,7 +1839,7 @@ export function ScrollExperience({
                       type="button"
                       onClick={handleOpenGlimpse}
                       disabled={glimpseState !== "idle"}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/85 px-4 py-2 text-xs lg:text-sm font-bold text-[#FFE8BC] backdrop-blur-sm shadow-[0_4px_14px_rgba(12,2,2,0.45)] hover:border-[#FFE7AD] hover:bg-[#6D1311] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/95 sm:bg-[#4C0B0A]/85 px-4 py-2 text-xs lg:text-sm font-bold text-[#FFE8BC] sm:backdrop-blur-sm shadow-[0_4px_14px_rgba(12,2,2,0.45)] hover:border-[#FFE7AD] hover:bg-[#6D1311] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
                     >
                       <Film className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#F4C878]" />
                       <span>Glimpse</span>
@@ -1847,7 +1847,7 @@ export function ScrollExperience({
                     <button
                       type="button"
                       onClick={handleShare}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#DEA975]/45 bg-[#360808]/80 px-3.5 py-2 text-xs font-bold text-[#F5DDB8] backdrop-blur-sm hover:border-[#F2CA82] hover:bg-[#5C0607] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#DEA975]/45 bg-[#360808]/90 sm:bg-[#360808]/80 px-3.5 py-2 text-xs font-bold text-[#F5DDB8] sm:backdrop-blur-sm hover:border-[#F2CA82] hover:bg-[#5C0607] hover:text-white transition-colors"
                     >
                       <Share2 className="w-3.5 h-3.5" />
                       <span>Share</span>
@@ -1966,7 +1966,7 @@ export function ScrollExperience({
                   type="button"
                   onClick={handleOpenGlimpse}
                   disabled={glimpseState !== "idle"}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/90 px-3 xs:px-3.5 py-2 text-[11px] xs:text-xs font-bold text-[#FFE8BC] backdrop-blur-sm shadow-[0_4px_12px_rgba(12,2,2,0.45)] cursor-pointer whitespace-nowrap disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/95 sm:bg-[#4C0B0A]/90 px-3 xs:px-3.5 py-2 text-[11px] xs:text-xs font-bold text-[#FFE8BC] sm:backdrop-blur-sm shadow-[0_4px_12px_rgba(12,2,2,0.45)] cursor-pointer whitespace-nowrap disabled:opacity-60"
                 >
                   <Film className="w-3.5 h-3.5 text-[#F4C878]" />
                   <span>Glimpse</span>
@@ -1974,7 +1974,7 @@ export function ScrollExperience({
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DEA975]/45 bg-[#360808]/85 px-3 py-2 text-[11px] xs:text-xs font-bold text-[#F5DDB8] backdrop-blur-sm whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DEA975]/45 bg-[#360808]/95 sm:bg-[#360808]/85 px-3 py-2 text-[11px] xs:text-xs font-bold text-[#F5DDB8] sm:backdrop-blur-sm whitespace-nowrap"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Share</span>
@@ -1989,7 +1989,7 @@ export function ScrollExperience({
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none fixed left-1/2 top-[22%] sm:top-[18%] -translate-x-1/2 z-[65] flex items-center gap-2 rounded-full border border-[#F2C379]/55 bg-[#2D0506]/85 px-4 py-1.5 text-xs font-bold tracking-[0.08em] text-[#FDE9C4] backdrop-blur-sm shadow-[0_6px_18px_rgba(10,1,1,0.6)]"
+            className="pointer-events-none fixed left-1/2 top-[22%] sm:top-[18%] -translate-x-1/2 z-[65] flex items-center gap-2 rounded-full border border-[#F2C379]/55 bg-[#2D0506]/95 sm:bg-[#2D0506]/85 px-4 py-1.5 text-xs font-bold tracking-[0.08em] text-[#FDE9C4] sm:backdrop-blur-sm shadow-[0_6px_18px_rgba(10,1,1,0.6)]"
           >
             <span className="h-2 w-2 rounded-full bg-[#F5C675] animate-pulse" aria-hidden="true" />
             <span>Unrolling past editions…</span>
@@ -2048,7 +2048,7 @@ function BrushWriteLine({
               key={`${lineNum}-${wIdx}-${cIdx}`}
               data-qline={lineNum}
               aria-hidden="true"
-              className="inline-block will-change-transform"
+              className="inline-block"
             >
               {ch}
             </span>

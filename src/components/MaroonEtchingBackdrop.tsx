@@ -22,8 +22,15 @@ const AMBIENT_EMBERS = [
  * - Mobile (`< 768px`): ONE clean full-width bottom coastal etching (1 temple, 1 lighthouse,
  *   both curling waves side-by-side — zero duplicate layers!) melting upward into the glowing crimson sky.
  */
-export function MaroonEtchingBackdrop({ showCompass = true }: { showCompass?: boolean }) {
+export function MaroonEtchingBackdrop({
+  showCompass = true,
+  paused = false,
+}: {
+  showCompass?: boolean;
+  paused?: boolean;
+}) {
   const [imgError, setImgError] = useState(false);
+  const playState: React.CSSProperties["animationPlayState"] = paused ? "paused" : "running";
 
   return (
     <div
@@ -75,6 +82,7 @@ export function MaroonEtchingBackdrop({ showCompass = true }: { showCompass?: bo
         <div
           className="animate-beacon hidden lg:block absolute right-[11.8%] top-[35.5%] w-[24vw] h-[14vh] will-change-transform"
           style={{
+            animationPlayState: playState,
             mixBlendMode: "screen",
             background:
               "linear-gradient(270deg, rgba(255,204,132,0.5) 0%, rgba(232,162,98,0.14) 48%, transparent 100%)",
@@ -98,7 +106,7 @@ export function MaroonEtchingBackdrop({ showCompass = true }: { showCompass?: bo
         }}
       >
         <g stroke="#EAA46A" strokeLinecap="round" strokeLinejoin="round">
-          <g className="animate-compass-spin">
+          <g className="animate-compass-spin" style={{ animationPlayState: playState }}>
             <circle cx="600" cy="360" r="245" strokeWidth="1" strokeDasharray="2.5 5.5" opacity="0.65" />
             {[-64, -52, -26, -14, 14, 26, 52, 64, 118, 152, 208, 242, 296, 326].map((deg) => (
               <line
@@ -122,14 +130,17 @@ export function MaroonEtchingBackdrop({ showCompass = true }: { showCompass?: bo
         </g>
       </svg>
 
-      {/* Subtle floating warm-gold festival embers */}
+      {/* Subtle floating warm-gold festival embers (halved on mobile for smooth 60fps compositing) */}
       <div className="absolute inset-0 overflow-hidden">
         {AMBIENT_EMBERS.map((e, i) => (
           <span
             key={i}
-            className="animate-ember absolute block rounded-full bg-[#F5C78E] will-change-transform"
+            className={`animate-ember absolute rounded-full bg-[#F5C78E] will-change-transform ${
+              i % 2 === 1 ? "hidden sm:block" : "block"
+            }`}
             style={
               {
+                animationPlayState: playState,
                 left: e.left,
                 top: e.top,
                 width: `${e.size}px`,

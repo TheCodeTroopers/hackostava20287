@@ -108,7 +108,7 @@ export function NotifyModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#200505]/80 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#200505]/90 sm:bg-[#200505]/80 sm:backdrop-blur-sm overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="notify-modal-title"

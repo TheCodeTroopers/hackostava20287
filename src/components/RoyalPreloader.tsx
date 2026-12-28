@@ -144,6 +144,7 @@ export function RoyalPreloader({
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(rootRef);
       const tl = gsap.timeline({
+        defaults: { clearProps: "willChange" },
         onComplete: () => startProgressLoop(),
       });
 
@@ -152,7 +153,7 @@ export function RoyalPreloader({
       gsap.set(q("[data-in='zenith']"), { y: 18, opacity: 0 });
       gsap.set(q("[data-in='tile']"), { scale: 0.35, opacity: 0 });
       gsap.set(q("[data-in='kicker']"), { y: 10, opacity: 0 });
-      gsap.set(q("[data-in='title']"), { clipPath: "inset(-22% -14% 100% -14%)", y: 24, opacity: 0 });
+      gsap.set(q("[data-in='title']"), { y: 20, scale: 0.96, opacity: 0 });
       gsap.set(q("[data-in='flourish-l']"), { clipPath: "inset(0% 0% 0% 100%)", opacity: 0 });
       gsap.set(q("[data-in='flourish-r']"), { clipPath: "inset(0% 100% 0% 0%)", opacity: 0 });
       gsap.set(q("[data-in='tagline']"), { y: 10, opacity: 0 });
@@ -178,12 +179,11 @@ export function RoyalPreloader({
         .to(
           q("[data-in='title']"),
           {
-            clipPath: "inset(-22% -14% -22% -14%)",
             y: 0,
+            scale: 1,
             opacity: 1,
-            duration: 0.66,
-            ease: "power4.out",
-            clearProps: "clipPath",
+            duration: 0.62,
+            ease: "power3.out",
           },
           0.56
         )
@@ -305,7 +305,7 @@ export function RoyalPreloader({
                 <div
                   data-in="tile"
                   style={{ opacity: 0 }}
-                  className={`flex h-[54px] w-[54px] items-center justify-center rounded-[14px] border-[1.5px] transition-all duration-500 will-change-transform ${
+                  className={`flex h-[54px] w-[54px] items-center justify-center rounded-[14px] border-[1.5px] transition-[transform,border-color,background-color,box-shadow] duration-300 ${
                     active
                       ? "border-[#FFD082] bg-[#661910] text-[#FFF3D4] shadow-[0_0_24px_rgba(255,172,72,0.74),inset_0_0_14px_rgba(255,190,96,0.3)] scale-105"
                       : "border-[#F0A458]/80 bg-[#4A110C]/90 text-[#FFE2B2] shadow-[0_0_16px_rgba(240,148,62,0.4),inset_0_0_10px_rgba(240,152,64,0.18)]"
@@ -372,7 +372,7 @@ export function RoyalPreloader({
                 opacity: 0,
                 filter: "drop-shadow(0 4px 18px rgba(245, 168, 72, 0.28))",
               }}
-              className="font-display text-[1.68rem] xs:text-[1.82rem] sm:text-[3.05rem] md:text-[3.35rem] lg:text-[4.15rem] leading-[1.28] sm:leading-[1.22] px-2 py-1 bg-gradient-to-b from-[#FFF4CC] via-[#F4C776] to-[#CC843A] bg-clip-text text-transparent will-change-transform whitespace-nowrap"
+              className="font-display text-[1.68rem] xs:text-[1.82rem] sm:text-[3.05rem] md:text-[3.35rem] lg:text-[4.15rem] leading-[1.28] sm:leading-[1.22] px-2 py-1 bg-gradient-to-b from-[#FFF4CC] via-[#F4C776] to-[#CC843A] bg-clip-text text-transparent whitespace-nowrap"
             >
               <span className="inline-block">H</span>
               <span className="font-crest font-bold tracking-[0.035em] text-[0.78em] align-[0.04em]">
@@ -473,10 +473,10 @@ export function RoyalPreloader({
                   key={line2}
                   data-in="milestone"
                   style={{ opacity: 0 }}
-                  className="flex flex-col items-center text-center px-0.5 will-change-transform"
+                  className="flex flex-col items-center text-center px-0.5"
                 >
                   <div
-                    className={`flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full border transition-all duration-300 ${
+                    className={`flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full border transition-[border-color,background-color,color] duration-300 ${
                       active
                         ? "border-[#FFE4A4] bg-[#6E1C11] text-[#FFF3D4] shadow-[0_0_20px_rgba(255,180,82,0.78),inset_0_0_10px_rgba(255,214,132,0.38)]"
                         : "border-[#D99554]/60 bg-[#3B0B09]/90 text-[#EAC598]/85"

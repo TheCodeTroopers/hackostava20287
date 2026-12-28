@@ -95,11 +95,9 @@
 @keyframes sealPulse {
   0%, 100% {
     transform: translate(-50%, -50%) scale(1);
-    filter: drop-shadow(0 10px 22px rgba(15, 2, 2, 0.65));
   }
   50% {
     transform: translate(-50%, -50%) scale(1.032);
-    filter: drop-shadow(0 14px 30px rgba(222, 169, 117, 0.34));
   }
 }
 
@@ -325,27 +323,36 @@
   }
 }
 
-@keyframes notifyPulse {
-  0%, 100% {
-    box-shadow:
-      0 0 0 0 rgba(242, 189, 102, 0.52),
-      0 8px 22px -4px rgba(18, 2, 2, 0.65),
-      inset 0 1px 0 rgba(255, 248, 224, 0.72);
+@keyframes notifyRing {
+  0% {
+    transform: scale(1, 1);
+    opacity: 0.6;
   }
-  50% {
-    box-shadow:
-      0 0 0 8px rgba(242, 189, 102, 0),
-      0 10px 26px -4px rgba(235, 168, 72, 0.48),
-      inset 0 1px 0 rgba(255, 248, 224, 0.85);
+  70%, 100% {
+    transform: scale(1.12, 1.38);
+    opacity: 0;
   }
 }
 
 .btn-notify-gold {
+  position: relative;
   background: linear-gradient(180deg, #ffe7ad 0%, #eab25c 55%, #c78130 100%);
   color: #360708;
   border: 1.5px solid #fff0c4;
-  animation: notifyPulse 2.6s ease-in-out infinite;
+  box-shadow:
+    0 8px 22px -4px rgba(18, 2, 2, 0.65),
+    inset 0 1px 0 rgba(255, 248, 224, 0.78);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+}
+
+.btn-notify-gold::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid rgba(242, 189, 102, 0.72);
+  pointer-events: none;
+  animation: notifyRing 2.6s ease-out infinite;
 }
 
 .btn-notify-gold:hover {
@@ -389,6 +396,7 @@
 }
 
 .animate-seal-pulse {
+  filter: drop-shadow(0 12px 24px rgba(15, 2, 2, 0.62));
   animation: sealPulse 3.2s ease-in-out infinite;
 }
 
@@ -405,7 +413,13 @@
 }
 
 .animate-plaque-glow {
-  animation: plaqueGlow 4.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(255, 166, 62, 0.32));
+}
+
+@media (min-width: 1024px) {
+  .animate-plaque-glow {
+    animation: plaqueGlow 4.4s ease-in-out infinite;
+  }
 }
 
 .animate-tap-hint {
@@ -480,11 +494,17 @@
 
 /* Secondary cream outline button matching "Explore Challenges" */
 .btn-parchment-outline {
-  background: rgba(251, 237, 214, 0.72);
+  background: rgba(251, 237, 214, 0.86);
   border: 1.5px solid rgba(114, 65, 39, 0.48);
   color: #3b1010;
-  backdrop-filter: blur(4px);
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, border-color 220ms ease;
+}
+
+@media (min-width: 640px) {
+  .btn-parchment-outline {
+    background: rgba(251, 237, 214, 0.72);
+    backdrop-filter: blur(4px);
+  }
 }
 
 .btn-parchment-outline:hover {
@@ -526,8 +546,12 @@
   .animate-beacon,
   .animate-ember,
   .animate-plaque-sheen,
-  .btn-notify-gold {
+  .btn-notify-gold::before {
     animation: none !important;
+  }
+
+  .btn-notify-gold::before {
+    opacity: 0;
   }
 
   * {
