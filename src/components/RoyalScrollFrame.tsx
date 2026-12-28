@@ -146,15 +146,21 @@ export function ComingSoonBanner({ compact = false }: { compact?: boolean }) {
   return (
     <div
       data-reveal="banner"
-      className={`relative inline-flex items-center justify-center overflow-hidden rounded-full will-change-transform ${
-        compact ? "px-8 py-2.5" : "px-12 lg:px-[4.5rem] py-3.5 lg:py-[1.15rem]"
+      className={`relative inline-flex items-center justify-center will-change-transform ${
+        compact ? "px-6 xs:px-8 py-3" : "px-12 lg:px-[4.5rem] py-3.5 lg:py-[1.15rem]"
       }`}
     >
-      {/* Subtle animated metallic gold sheen gliding occasionally across the plaque */}
+      {/* Subtle animated metallic gold sheen clipped strictly to the sculpted plaque silhouette */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 bg-gradient-to-r from-transparent via-[#FFE8B5]/30 to-transparent skew-x-[-22deg] animate-plaque-sheen z-20"
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden z-20"
+        style={{
+          clipPath:
+            "polygon(9.1% 12.5%, 44.3% 12.5%, 50% 2.1%, 55.7% 12.5%, 90.9% 12.5%, 99.1% 50%, 90.9% 87.5%, 55.7% 87.5%, 50% 97.9%, 44.3% 87.5%, 9.1% 87.5%, 0.9% 50%)",
+        }}
+      >
+        <span className="block absolute inset-y-0 -left-1/2 w-1/3 bg-gradient-to-r from-transparent via-[#FFE8B5]/30 to-transparent skew-x-[-22deg] animate-plaque-sheen" />
+      </span>
 
       {/* Sculpted scalloped plaque with thick gold bevel & top/bottom royal diamond peaks */}
       <svg
@@ -195,13 +201,13 @@ export function ComingSoonBanner({ compact = false }: { compact?: boolean }) {
         <polygon points="230,82 236,87 230,92 224,87" fill="#FFE8AD" />
       </svg>
 
-      <div className="relative z-10 flex items-center gap-3.5 sm:gap-5">
+      <div className={`relative z-10 flex items-center ${compact ? "gap-2.5 xs:gap-3.5" : "gap-3.5 sm:gap-5"}`}>
         <LotusStar large={!compact} />
         <span
-          className={`font-crest font-bold uppercase text-[#FFF3D8] drop-shadow-[0_2px_4px_rgba(20,2,2,0.82)] ${
+          className={`font-crest font-bold uppercase text-[#FFF3D8] whitespace-nowrap drop-shadow-[0_2px_4px_rgba(20,2,2,0.82)] ${
             compact
-              ? "text-lg tracking-[0.2em]"
-              : "text-[1.75rem] lg:text-[2.45rem] tracking-[0.2em]"
+              ? "text-[1rem] xs:text-[1.125rem] tracking-[0.15em] xs:tracking-[0.18em] leading-[1.28]"
+              : "text-[1.75rem] lg:text-[2.45rem] tracking-[0.2em] leading-[1.2]"
           }`}
         >
           COMING SOON
@@ -250,7 +256,7 @@ export function ComingSoonFeatureTiles({ compact = false }: { compact?: boolean 
     <div
       style={{ perspective: "900px" }}
       className={`grid grid-cols-2 sm:grid-cols-4 w-full ${
-        compact ? "gap-2 max-w-[290px]" : "gap-2.5 lg:gap-3.5 max-w-[495px] lg:max-w-[535px]"
+        compact ? "gap-2 max-w-[300px]" : "gap-2.5 lg:gap-3.5 max-w-[495px] lg:max-w-[535px]"
       }`}
     >
       {FEATURE_TILES.map(({ Icon, line1, line2 }) => (
@@ -258,7 +264,7 @@ export function ComingSoonFeatureTiles({ compact = false }: { compact?: boolean 
           key={line1}
           data-reveal="feature-tile"
           className={`flex flex-col items-center justify-center text-center rounded-[14px] border border-[#BA8142]/75 bg-[#F8E5C1]/70 backdrop-blur-[1px] shadow-[0_4px_12px_-6px_rgba(64,26,10,0.22),inset_0_1px_0_rgba(255,246,222,0.7)] transition-transform duration-300 hover:-translate-y-1 will-change-transform ${
-            compact ? "px-2 py-2" : "px-2.5 py-2.5 lg:py-3"
+            compact ? "px-2 py-2.5" : "px-2.5 py-2.5 lg:py-3"
           }`}
         >
           <Icon
@@ -266,7 +272,7 @@ export function ComingSoonFeatureTiles({ compact = false }: { compact?: boolean 
             strokeWidth={2.35}
           />
           <p
-            className={`mt-1.5 font-extrabold leading-[1.18] text-[#3B110B] ${
+            className={`mt-1.5 font-extrabold leading-[1.34] sm:leading-[1.26] text-[#3B110B] ${
               compact ? "text-[10.5px]" : "text-[11.5px] lg:text-[12.5px]"
             }`}
           >

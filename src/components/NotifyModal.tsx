@@ -140,7 +140,7 @@ export function NotifyModal({
               </p>
               <h2
                 id="notify-modal-title"
-                className="mt-1 font-display text-3xl text-[#4D0708]"
+                className="mt-1 font-display text-3xl leading-[1.28] text-[#4D0708]"
               >
                 You&apos;re on the List!
               </h2>
@@ -178,7 +178,7 @@ export function NotifyModal({
                 </p>
                 <h2
                   id="notify-modal-title"
-                  className="mt-1 font-display text-3xl text-[#4D0708]"
+                  className="mt-1 font-display text-3xl leading-[1.28] text-[#4D0708]"
                 >
                   Notify Me First
                 </h2>

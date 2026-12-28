@@ -14,7 +14,7 @@ export const EVENT_CONFIG = {
   notifyFormUrl: "https://forms.gle/replace-with-hackothsava-notify-form",
   contactEmail: "hackothsava@sode-edu.in",
   contactPhone: "+91 820 258 9182",
-  siteUrl: "https://hackothsava.in",
+  siteUrl: "https://hackothsava-2027.vercel.app",
   storageKeyVisited: "hackothsava2027_visited_v1",
   storageKeySound: "hackothsava2027_sound_v1",
 } as const;

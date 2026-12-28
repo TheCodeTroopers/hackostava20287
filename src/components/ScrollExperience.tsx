@@ -5,15 +5,19 @@ import gsap from "gsap";
 import {
   Bell,
   ChevronDown,
+  ChevronUp,
+  Film,
   Share2,
   Sparkles,
 } from "lucide-react";
 import { EVENT_CONFIG } from "@/lib/eventConfig";
+import { GLIMPSE_ASSETS, GLIMPSE_PHOTOS } from "@/lib/glimpseConfig";
 import { playScrollOpenChime, playSealTap } from "@/lib/sound";
 import { GoldFlourish } from "./OrnamentalSvg";
 import { ScrollRoller } from "./ScrollRoller";
 import { MaroonEtchingBackdrop } from "./MaroonEtchingBackdrop";
 import { RoyalPreloader } from "./RoyalPreloader";
+import { GlimpseView } from "./GlimpseView";
 import {
   ComingSoonBanner,
   ComingSoonFeatureTiles,
@@ -96,7 +100,10 @@ export function ScrollExperience({
   const [logoFallback, setLogoFallback] = useState(false);
   const [csBgFallback, setCsBgFallback] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [isWideGlimpse, setIsWideGlimpse] = useState(false);
   const [hasDropped, setHasDropped] = useState(false);
+  const [glimpseState, setGlimpseState] = useState<"idle" | "closing" | "loading" | "open" | "returning">("idle");
+  const [glimpseLoadedMap, setGlimpseLoadedMap] = useState<Record<string, boolean>>({});
 
   // Story chapter state inside the opened scroll:
   // 0 = Chapter I quill writing, 1 = Chapter II quill writing, 2 = Full official invitation
@@ -130,6 +137,17 @@ export function ScrollExperience({
   const quillRef = useRef<HTMLDivElement | null>(null);
   const inviteContentRef = useRef<HTMLDivElement | null>(null);
 
+  // Glimpse view scroll & transition refs
+  const glimpseContentRef = useRef<HTMLDivElement | null>(null);
+  const glimpseLeftRollerRef = useRef<HTMLDivElement | null>(null);
+  const glimpseRightRollerRef = useRef<HTMLDivElement | null>(null);
+  const glimpseDesktopSheetRef = useRef<HTMLDivElement | null>(null);
+  const glimpseMobileSheetRef = useRef<HTMLDivElement | null>(null);
+  const glimpseTopRollerRef = useRef<HTMLDivElement | null>(null);
+  const glimpseBottomRollerRef = useRef<HTMLDivElement | null>(null);
+  const glimpseTlRef = useRef<gsap.core.Timeline | null>(null);
+  const glimpsePreloadedRef = useRef<Promise<void> | null>(null);
+
   const curlLayerRef = useRef<HTMLDivElement | null>(null);
   const curlCylinderRef = useRef<HTMLDivElement | null>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -139,42 +157,57 @@ export function ScrollExperience({
   const wheelLockRef = useRef(false);
   const touchStartYRef = useRef<number | null>(null);
 
-  // Responsive check: horizontal scroll on desktop (>= 768px), vertical on mobile
+  // Responsive checks: horizontal Coming Soon scroll (>= 768px) & 16:9 Glimpse canvas (>= 1024px)
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
-    const sync = () => setIsDesktop(mq.matches);
+    const mqWide = window.matchMedia("(min-width: 1024px)");
+    const sync = () => {
+      setIsDesktop(mq.matches);
+      setIsWideGlimpse(mqWide.matches);
+    };
     sync();
     mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    mqWide.addEventListener("change", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      mqWide.removeEventListener("change", sync);
+    };
   }, []);
 
-  // Real production asset loader: downloads, retries once on transient failure, decodes into GPU memory,
-  // and retains strong references in decodedCacheRef so Chrome/Safari never evict bitmaps mid-animation!
+  // Real production asset loader: preloads & GPU-decodes ALL artwork (Sealed, Chapters, Coming Soon,
+  // Glimpse backdrop, sepia etchings, AND all 5 film-strip photos!) right during RoyalPreloader so
+  // clicking Glimpse later opens instantaneously with zero lag or missing images on any device.
   useEffect(() => {
     let cancelled = false;
-    const deviceBg = window.matchMedia("(min-width: 768px)").matches
-      ? "/assets/coming-soon-backdrop.jpg"
-      : "/assets/invitation-parchment.jpg";
-
-    const assetsToLoad = [...CORE_PRELOAD_ASSETS, deviceBg];
+    const localAssets = [
+      ...CORE_PRELOAD_ASSETS,
+      "/assets/coming-soon-backdrop.jpg",
+      "/assets/invitation-parchment.jpg",
+      GLIMPSE_ASSETS.backdrop,
+      GLIMPSE_ASSETS.templeSketch,
+      GLIMPSE_ASSETS.lighthouseSketch,
+    ];
     if (!comingSoonOnly) {
-      assetsToLoad.push("/assets/hero-backdrop.jpg", "/assets/wave-border.jpg");
+      localAssets.push("/assets/hero-backdrop.jpg", "/assets/wave-border.jpg");
     }
 
+    const total = localAssets.length + GLIMPSE_PHOTOS.length + 1; // +1 for webfonts
     let completed = 0;
-    const total = assetsToLoad.length + 1; // +1 for webfonts
 
     const bump = () => {
       completed += 1;
       if (!cancelled) setLoadProgress(Math.min(1, completed / total));
     };
 
-    const loadWithRetry = (src: string, attempt = 0): Promise<void> =>
+    const loadWithRetry = (src: string, photoId?: string, attempt = 0): Promise<void> =>
       new Promise<void>((resolve) => {
         const img = new window.Image();
         img.decoding = "sync";
         img.onload = () => {
           decodedCacheRef.current.push(img);
+          if (photoId && !cancelled) {
+            setGlimpseLoadedMap((prev) => ({ ...prev, [photoId]: true }));
+          }
           if (typeof img.decode === "function") {
             img.decode().catch(() => {}).finally(() => {
               bump();
@@ -188,25 +221,34 @@ export function ScrollExperience({
         img.onerror = () => {
           if (attempt < 1 && !cancelled) {
             window.setTimeout(() => {
-              loadWithRetry(src, attempt + 1).then(resolve);
+              loadWithRetry(src, photoId, attempt + 1).then(resolve);
             }, 350);
           } else {
+            if (photoId && !cancelled) {
+              setGlimpseLoadedMap((prev) => ({ ...prev, [photoId]: false }));
+            }
             bump();
             resolve();
           }
         };
-        img.src = attempt === 0 ? src : `${src}?retry=${attempt}`;
+        img.src =
+          attempt === 0 || src.startsWith("http")
+            ? src
+            : `${src}?retry=${attempt}`;
       });
 
-    // Generous 12s safety unlock for very slow mobile connections
+    // Generous 14s safety unlock for very slow mobile networks
     const safety = window.setTimeout(() => {
       if (!cancelled) {
         setLoadProgress(1);
         setAssetsReady(true);
       }
-    }, 12000);
+    }, 14000);
 
-    const imageLoads = assetsToLoad.map((src) => loadWithRetry(src));
+    const imageLoads = [
+      ...localAssets.map((src) => loadWithRetry(src)),
+      ...GLIMPSE_PHOTOS.map((item) => loadWithRetry(item.src, item.id)),
+    ];
 
     const fontsLoad = (
       typeof document !== "undefined" && document.fonts
@@ -214,13 +256,16 @@ export function ScrollExperience({
         : Promise.resolve()
     ).then(bump);
 
-    Promise.all([...imageLoads, fontsLoad]).then(() => {
+    const allDone = Promise.all([...imageLoads, fontsLoad]).then(() => {
       window.clearTimeout(safety);
       if (!cancelled) {
         setLoadProgress(1);
         setAssetsReady(true);
       }
     });
+
+    // Mark Glimpse assets as already preloading/loaded via the initial loading screen
+    glimpsePreloadedRef.current = allDone;
 
     return () => {
       cancelled = true;
@@ -249,6 +294,7 @@ export function ScrollExperience({
       timelineRef.current?.kill();
       dropTlRef.current?.kill();
       quillTlRef.current?.kill();
+      glimpseTlRef.current?.kill();
     };
   }, []);
 
@@ -416,8 +462,16 @@ export function ScrollExperience({
         if (title) {
           tl.fromTo(
             title,
-            { clipPath: "inset(0% 0% 100% 0%)", y: 26, scale: 0.96, opacity: 0 },
-            { clipPath: "inset(0% 0% 0% 0%)", y: 0, scale: 1, opacity: 1, duration: 0.68, ease: "power4.out" },
+            { clipPath: "inset(-22% -14% 100% -14%)", y: 26, scale: 0.96, opacity: 0 },
+            {
+              clipPath: "inset(-22% -14% -22% -14%)",
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.68,
+              ease: "power4.out",
+              clearProps: "clipPath,willChange",
+            },
             0.3
           );
         }
@@ -433,7 +487,7 @@ export function ScrollExperience({
           tl.fromTo(
             flourishL,
             { clipPath: "inset(0% 0% 0% 100%)", opacity: 0 },
-            { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.58, ease: "power2.out" },
+            { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.58, ease: "power2.out", clearProps: "clipPath,willChange" },
             0.54
           );
         }
@@ -441,7 +495,7 @@ export function ScrollExperience({
           tl.fromTo(
             flourishR,
             { clipPath: "inset(0% 100% 0% 0%)", opacity: 0 },
-            { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.58, ease: "power2.out" },
+            { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.58, ease: "power2.out", clearProps: "clipPath,willChange" },
             0.54
           );
         }
@@ -459,7 +513,7 @@ export function ScrollExperience({
           tl.fromTo(
             banner,
             { clipPath: "inset(0% 50% 0% 50%)", scaleX: 0.88, opacity: 0 },
-            { clipPath: "inset(0% 0% 0% 0%)", scaleX: 1, opacity: 1, duration: 0.58, ease: "power3.out" },
+            { clipPath: "inset(0% 0% 0% 0%)", scaleX: 1, opacity: 1, duration: 0.58, ease: "power3.out", clearProps: "clipPath,willChange" },
             0.78
           );
         }
@@ -518,7 +572,7 @@ export function ScrollExperience({
 
     if (prefersReduced) {
       gsap.set([storyMetaRef.current, storyHintRef.current], { opacity: 1, y: 0 });
-      gsap.set([...line1Chars, ...line2Chars], { opacity: 1, y: 0, scale: 1, rotation: 0, clipPath: "inset(0% 0% 0% 0%)" });
+      gsap.set([...line1Chars, ...line2Chars], { opacity: 1, y: 0, scale: 1, rotation: 0, clipPath: "none" });
       if (quill) gsap.set(quill, { opacity: 0 });
       return;
     }
@@ -533,7 +587,7 @@ export function ScrollExperience({
         y: 5,
         scale: 0.78,
         rotation: -6,
-        clipPath: "inset(0% 100% 0% 0%)",
+        clipPath: "inset(-28% 100% -28% -28%)",
       });
 
       const tl = gsap.timeline();
@@ -574,9 +628,10 @@ export function ScrollExperience({
             y: 0,
             scale: 1,
             rotation: 0,
-            clipPath: "inset(0% 0% 0% 0%)",
+            clipPath: "inset(-28% -28% -28% -28%)",
             duration: 0.16,
             ease: "power2.out",
+            clearProps: "clipPath,willChange",
           },
           cursorTime
         );
@@ -625,9 +680,10 @@ export function ScrollExperience({
             y: 0,
             scale: 1,
             rotation: 0,
-            clipPath: "inset(0% 0% 0% 0%)",
+            clipPath: "inset(-28% -28% -28% -28%)",
             duration: 0.14,
             ease: "power2.out",
+            clearProps: "clipPath,willChange",
           },
           cursorTime
         );
@@ -954,7 +1010,7 @@ export function ScrollExperience({
   );
 
   const advanceStory = useCallback(() => {
-    if (stage !== "invitation" || wheelLockRef.current) return;
+    if (stage !== "invitation" || wheelLockRef.current || glimpseState !== "idle") return;
     if (storyStep === 0) {
       if (soundEnabled) playSealTap();
       transitionToStoryStep(1, "down");
@@ -968,15 +1024,430 @@ export function ScrollExperience({
       }, 650);
       handleEnterSite();
     }
-  }, [stage, storyStep, soundEnabled, comingSoonOnly, transitionToStoryStep, handleEnterSite]);
+  }, [stage, storyStep, glimpseState, soundEnabled, comingSoonOnly, transitionToStoryStep, handleEnterSite]);
 
   const retreatStory = useCallback(() => {
-    if (stage !== "invitation" || wheelLockRef.current || storyStep === 0) return;
+    if (stage !== "invitation" || wheelLockRef.current || storyStep === 0 || glimpseState !== "idle") return;
     transitionToStoryStep(storyStep === 2 ? 1 : 0, "up");
-  }, [stage, storyStep, transitionToStoryStep]);
+  }, [stage, storyStep, glimpseState, transitionToStoryStep]);
+
+  // Preload & decode Glimpse backdrop + all 5 film-strip photos once (cached strongly in memory)
+  const preloadGlimpseAssets = useCallback((): Promise<void> => {
+    if (glimpsePreloadedRef.current) return glimpsePreloadedRef.current;
+
+    const loadImg = (src: string, photoId?: string): Promise<void> =>
+      new Promise<void>((resolve) => {
+        const img = new window.Image();
+        img.decoding = "sync";
+        img.onload = () => {
+          decodedCacheRef.current.push(img);
+          if (photoId) {
+            setGlimpseLoadedMap((prev) => ({ ...prev, [photoId]: true }));
+          }
+          if (typeof img.decode === "function") {
+            img.decode().catch(() => {}).finally(() => resolve());
+          } else {
+            resolve();
+          }
+        };
+        img.onerror = () => {
+          if (photoId) {
+            setGlimpseLoadedMap((prev) => ({ ...prev, [photoId]: false }));
+          }
+          resolve();
+        };
+        img.src = src;
+      });
+
+    const p = Promise.race([
+      Promise.all([
+        loadImg(GLIMPSE_ASSETS.backdrop),
+        loadImg("/assets/coming-soon-backdrop.jpg"),
+        loadImg(GLIMPSE_ASSETS.parchment),
+        loadImg(GLIMPSE_ASSETS.logo),
+        loadImg(GLIMPSE_ASSETS.templeSketch),
+        loadImg(GLIMPSE_ASSETS.lighthouseSketch),
+        ...GLIMPSE_PHOTOS.map((item) => loadImg(item.src, item.id)),
+      ]).then(() => undefined),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 7000)),
+    ]);
+
+    glimpsePreloadedRef.current = p;
+    return p;
+  }, []);
+
+  // Roll Coming Soon scroll SHUT -> wait for Glimpse assets -> unroll Glimpse scroll OPEN!
+  const handleOpenGlimpse = useCallback(() => {
+    if (stage !== "invitation" || storyStep !== 2 || glimpseState !== "idle") return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (soundEnabled) playSealTap();
+    const preloadPromise = preloadGlimpseAssets();
+
+    if (prefersReduced) {
+      preloadPromise.then(() => {
+        setGlimpseState("open");
+        window.requestAnimationFrame(() => {
+          if (glimpseContentRef.current) gsap.set(glimpseContentRef.current, { opacity: 1 });
+          if (glimpseDesktopSheetRef.current) glimpseDesktopSheetRef.current.style.clipPath = "none";
+          if (glimpseMobileSheetRef.current) glimpseMobileSheetRef.current.style.clipPath = "none";
+        });
+      });
+      return;
+    }
+
+    glimpseTlRef.current?.kill();
+    setGlimpseState("closing");
+
+    const useDesktop = window.matchMedia("(min-width: 768px)").matches;
+    const sheet = useDesktop ? desktopSheetRef.current : mobileSheetRef.current;
+    const rollerA = useDesktop ? leftRollerRef.current : topRollerRef.current;
+    const rollerB = useDesktop ? rightRollerRef.current : bottomRollerRef.current;
+    const outerParts = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>("[data-reveal='crown'], [data-reveal='medallion'], [data-reveal='actions']") || []
+    );
+
+    const finishCloseAndOpenGlimpse = () => {
+      setGlimpseState("loading");
+      const closedAt = performance.now();
+
+      preloadPromise.then(() => {
+        const waitMs = Math.max(0, 260 - (performance.now() - closedAt));
+        window.setTimeout(() => {
+          if (soundEnabled) playScrollOpenChime();
+          setGlimpseState("open");
+
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              const wideGlimpse = window.matchMedia("(min-width: 1024px)").matches;
+              const gContent = glimpseContentRef.current;
+              const gSheet = wideGlimpse ? glimpseDesktopSheetRef.current : glimpseMobileSheetRef.current;
+              const gRollerA = wideGlimpse ? glimpseLeftRollerRef.current : glimpseTopRollerRef.current;
+              const gRollerB = wideGlimpse ? glimpseRightRollerRef.current : glimpseBottomRollerRef.current;
+
+              if (!gContent || !gSheet || !gRollerA || !gRollerB) return;
+
+              gsap.set(gContent, { opacity: 0 });
+              const openTl = gsap.timeline({
+                onComplete: () => {
+                  gSheet.style.clipPath = "none";
+                  gRollerA.style.transform = "translate3d(0px, 0px, 0px)";
+                  gRollerB.style.transform = "translate3d(0px, 0px, 0px)";
+                },
+              });
+              glimpseTlRef.current = openTl;
+
+              // Helper for buttery GPU-only staggered entrance overlapping the scroll unroll
+              const addGlimpseStagger = (tl: gsap.core.Timeline, baseTime: number) => {
+                const scopeEl = rootRef.current;
+                if (!scopeEl) return;
+
+                const controls = scopeEl.querySelector("[data-g-reveal='controls']");
+                const gLogo = scopeEl.querySelector("[data-g-reveal='logo']");
+                const gHeaders = scopeEl.querySelectorAll("[data-g-reveal='header']");
+                const gPlaque = scopeEl.querySelector("[data-g-reveal='plaque']");
+                const gLower = scopeEl.querySelectorAll("[data-g-reveal='lower']");
+                const gCards = scopeEl.querySelectorAll("[data-g-reveal='card']");
+
+                if (controls) {
+                  tl.fromTo(
+                    controls,
+                    { opacity: 0, y: -12 },
+                    { opacity: 1, y: 0, duration: 0.42, ease: "power2.out", clearProps: "transform,willChange" },
+                    baseTime
+                  );
+                }
+                if (gLogo) {
+                  tl.fromTo(
+                    gLogo,
+                    { opacity: 0, y: -18, scale: 0.76 },
+                    { opacity: 1, y: 0, scale: 1, duration: 0.56, ease: "back.out(1.6)", clearProps: "transform,willChange" },
+                    baseTime + 0.06
+                  );
+                }
+                if (gHeaders.length) {
+                  tl.fromTo(
+                    gHeaders,
+                    { opacity: 0, y: 12 },
+                    { opacity: 1, y: 0, duration: 0.42, stagger: 0.06, ease: "power2.out", clearProps: "transform,willChange" },
+                    baseTime + 0.14
+                  );
+                }
+                if (gPlaque) {
+                  tl.fromTo(
+                    gPlaque,
+                    { opacity: 0, scaleX: 0.88, scaleY: 0.96 },
+                    { opacity: 1, scaleX: 1, scaleY: 1, duration: 0.48, ease: "power3.out", clearProps: "transform,willChange" },
+                    baseTime + 0.24
+                  );
+                }
+                if (gLower.length) {
+                  tl.fromTo(
+                    gLower,
+                    { opacity: 0, y: 12 },
+                    { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out", clearProps: "transform,willChange" },
+                    baseTime + 0.34
+                  );
+                }
+                if (gCards.length) {
+                  tl.fromTo(
+                    gCards,
+                    { opacity: 0, y: 16, scale: 0.92 },
+                    { opacity: 1, y: 0, scale: 1, duration: 0.44, stagger: 0.06, ease: "back.out(1.45)", clearProps: "transform,willChange" },
+                    baseTime + 0.42
+                  );
+                }
+              };
+
+              if (wideGlimpse) {
+                const w = gSheet.getBoundingClientRect().width || window.innerWidth;
+                const rollerTravel = w * 0.386;
+                const applyOpen = (p: number) => {
+                  const tx = rollerTravel * (1 - p);
+                  const clipEdge = w * (0.114 + 0.386 * (1 - p));
+                  gRollerA.style.transform = `translate3d(${tx}px, 0px, 0px)`;
+                  gRollerB.style.transform = `translate3d(${-tx}px, 0px, 0px)`;
+                  gSheet.style.clipPath = `inset(0px ${clipEdge}px 0px ${clipEdge}px)`;
+                };
+                applyOpen(0);
+                const proxy = { p: 0 };
+                openTl
+                  .to(gContent, { opacity: 1, duration: 0.28, ease: "power2.out" }, 0)
+                  .to(
+                    proxy,
+                    {
+                      p: 1,
+                      duration: 0.94,
+                      ease: "power3.inOut",
+                      onUpdate: () => applyOpen(proxy.p),
+                    },
+                    0.08
+                  );
+                addGlimpseStagger(openTl, 0.34);
+              } else {
+                const halfH = Math.max(gSheet.offsetHeight / 2, 160);
+                const applyOpenMobile = (p: number) => {
+                  const inset = Math.max(0, halfH * (1 - p));
+                  gRollerA.style.transform = `translate3d(0px, ${inset}px, 0px)`;
+                  gRollerB.style.transform = `translate3d(0px, ${-inset}px, 0px)`;
+                  gSheet.style.clipPath = `inset(${inset}px 0px ${inset}px 0px)`;
+                };
+                applyOpenMobile(0);
+                gsap.set([gRollerA, gRollerB], { opacity: 1 });
+                const proxy = { p: 0 };
+                openTl
+                  .to(gContent, { opacity: 1, duration: 0.26, ease: "power2.out" }, 0)
+                  .to(
+                    proxy,
+                    {
+                      p: 1,
+                      duration: 0.88,
+                      ease: "power3.inOut",
+                      onUpdate: () => applyOpenMobile(proxy.p),
+                    },
+                    0.06
+                  )
+                  .to([gRollerA, gRollerB], { opacity: 0, duration: 0.26, ease: "power2.out" }, 0.82);
+                addGlimpseStagger(openTl, 0.3);
+              }
+            });
+          });
+        }, waitMs);
+      });
+    };
+
+    if (!sheet || !rollerA || !rollerB) {
+      finishCloseAndOpenGlimpse();
+      return;
+    }
+
+    const halfSpan = useDesktop
+      ? Math.max(sheet.offsetWidth / 2, 220)
+      : Math.max(sheet.offsetHeight / 2, 180);
+
+    const applyClose = (p: number) => {
+      const inset = Math.max(0, halfSpan * (1 - p));
+      if (useDesktop) {
+        rollerA.style.transform = `translate3d(${inset}px, 0px, 0px)`;
+        rollerB.style.transform = `translate3d(${-inset}px, 0px, 0px)`;
+        sheet.style.clipPath = `inset(0px ${inset}px 0px ${inset}px)`;
+      } else {
+        rollerA.style.transform = `translate3d(0px, ${inset}px, 0px)`;
+        rollerB.style.transform = `translate3d(0px, ${-inset}px, 0px)`;
+        sheet.style.clipPath = `inset(${inset}px 0px ${inset}px 0px)`;
+      }
+    };
+
+    const proxy = { p: 1 };
+    const tl = gsap.timeline({ onComplete: finishCloseAndOpenGlimpse });
+    glimpseTlRef.current = tl;
+
+    if (inviteContentRef.current) {
+      tl.to(inviteContentRef.current, { opacity: 0, duration: 0.22, ease: "power2.in" }, 0);
+    }
+    if (outerParts.length) {
+      tl.to(outerParts, { opacity: 0, duration: 0.2, ease: "power2.in" }, 0);
+    }
+    tl.to(
+      proxy,
+      {
+        p: 0,
+        duration: 0.72,
+        ease: "power3.inOut",
+        onUpdate: () => applyClose(proxy.p),
+      },
+      0.1
+    );
+  }, [stage, storyStep, glimpseState, soundEnabled, preloadGlimpseAssets]);
+
+  // Reverse choreography: roll Glimpse scroll SHUT -> unroll Coming Soon scroll back OPEN!
+  const handleCloseGlimpse = useCallback(() => {
+    if (glimpseState !== "open") return;
+    if (soundEnabled) playSealTap();
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const reopenComingSoon = () => {
+      setGlimpseState("returning");
+      const useDesktop = window.matchMedia("(min-width: 768px)").matches;
+      const sheet = useDesktop ? desktopSheetRef.current : mobileSheetRef.current;
+      const rollerA = useDesktop ? leftRollerRef.current : topRollerRef.current;
+      const rollerB = useDesktop ? rightRollerRef.current : bottomRollerRef.current;
+      const outerParts = Array.from(
+        rootRef.current?.querySelectorAll<HTMLElement>("[data-reveal='crown'], [data-reveal='medallion'], [data-reveal='actions']") || []
+      );
+
+      if (prefersReduced || !sheet || !rollerA || !rollerB) {
+        if (sheet) sheet.style.clipPath = "none";
+        if (rollerA) rollerA.style.transform = "translate3d(0px, 0px, 0px)";
+        if (rollerB) rollerB.style.transform = "translate3d(0px, 0px, 0px)";
+        if (inviteContentRef.current) gsap.set(inviteContentRef.current, { opacity: 1 });
+        if (outerParts.length) gsap.set(outerParts, { opacity: 1 });
+        setGlimpseState("idle");
+        return;
+      }
+
+      const halfSpan = useDesktop
+        ? Math.max(sheet.offsetWidth / 2, 220)
+        : Math.max(sheet.offsetHeight / 2, 180);
+
+      const applyOpen = (p: number) => {
+        const inset = Math.max(0, halfSpan * (1 - p));
+        if (useDesktop) {
+          rollerA.style.transform = `translate3d(${inset}px, 0px, 0px)`;
+          rollerB.style.transform = `translate3d(${-inset}px, 0px, 0px)`;
+          sheet.style.clipPath = `inset(0px ${inset}px 0px ${inset}px)`;
+        } else {
+          rollerA.style.transform = `translate3d(0px, ${inset}px, 0px)`;
+          rollerB.style.transform = `translate3d(0px, ${-inset}px, 0px)`;
+          sheet.style.clipPath = `inset(${inset}px 0px ${inset}px 0px)`;
+        }
+      };
+
+      const proxy = { p: 0 };
+      const tl = gsap.timeline({
+        onComplete: () => {
+          sheet.style.clipPath = "none";
+          rollerA.style.transform = "translate3d(0px, 0px, 0px)";
+          rollerB.style.transform = "translate3d(0px, 0px, 0px)";
+          setGlimpseState("idle");
+        },
+      });
+      glimpseTlRef.current = tl;
+      tl.to(
+        proxy,
+        {
+          p: 1,
+          duration: 0.84,
+          ease: "power3.inOut",
+          onUpdate: () => applyOpen(proxy.p),
+        },
+        0
+      );
+      if (inviteContentRef.current) {
+        tl.to(inviteContentRef.current, { opacity: 1, duration: 0.36, ease: "power2.out" }, 0.48);
+      }
+      if (outerParts.length) {
+        tl.to(outerParts, { opacity: 1, duration: 0.34, ease: "power2.out" }, 0.56);
+      }
+    };
+
+    if (prefersReduced) {
+      reopenComingSoon();
+      return;
+    }
+
+    glimpseTlRef.current?.kill();
+    const wideGlimpse = window.matchMedia("(min-width: 1024px)").matches;
+    const gContent = glimpseContentRef.current;
+    const gSheet = wideGlimpse ? glimpseDesktopSheetRef.current : glimpseMobileSheetRef.current;
+    const gRollerA = wideGlimpse ? glimpseLeftRollerRef.current : glimpseTopRollerRef.current;
+    const gRollerB = wideGlimpse ? glimpseRightRollerRef.current : glimpseBottomRollerRef.current;
+
+    if (!gContent || !gSheet || !gRollerA || !gRollerB) {
+      reopenComingSoon();
+      return;
+    }
+
+    const closeTl = gsap.timeline({ onComplete: reopenComingSoon });
+    glimpseTlRef.current = closeTl;
+
+    if (wideGlimpse) {
+      const w = gSheet.getBoundingClientRect().width || window.innerWidth;
+      const rollerTravel = w * 0.386;
+      const applyCloseG = (p: number) => {
+        const tx = rollerTravel * (1 - p);
+        const clipEdge = w * (0.114 + 0.386 * (1 - p));
+        gRollerA.style.transform = `translate3d(${tx}px, 0px, 0px)`;
+        gRollerB.style.transform = `translate3d(${-tx}px, 0px, 0px)`;
+        gSheet.style.clipPath = `inset(0px ${clipEdge}px 0px ${clipEdge}px)`;
+      };
+      const proxy = { p: 1 };
+      closeTl
+        .to(
+          proxy,
+          {
+            p: 0,
+            duration: 0.66,
+            ease: "power3.inOut",
+            onUpdate: () => applyCloseG(proxy.p),
+          },
+          0
+        )
+        .to(gContent, { opacity: 0, duration: 0.24, ease: "power2.in" }, 0.46);
+    } else {
+      const halfH = Math.max(gSheet.offsetHeight / 2, 160);
+      const applyCloseMobile = (p: number) => {
+        const inset = Math.max(0, halfH * (1 - p));
+        gRollerA.style.transform = `translate3d(0px, ${inset}px, 0px)`;
+        gRollerB.style.transform = `translate3d(0px, ${-inset}px, 0px)`;
+        gSheet.style.clipPath = `inset(${inset}px 0px ${inset}px 0px)`;
+      };
+      applyCloseMobile(1);
+      gsap.set([gRollerA, gRollerB], { opacity: 1 });
+      const proxy = { p: 1 };
+      closeTl
+        .to(
+          proxy,
+          {
+            p: 0,
+            duration: 0.62,
+            ease: "power3.inOut",
+            onUpdate: () => applyCloseMobile(proxy.p),
+          },
+          0
+        )
+        .to(gContent, { opacity: 0, duration: 0.22, ease: "power2.in" }, 0.42);
+    }
+  }, [glimpseState, soundEnabled]);
 
   useEffect(() => {
-    if (stage !== "invitation") return;
+    if (stage !== "invitation" || glimpseState !== "idle") return;
     const onWheel = (e: WheelEvent) => {
       if (e.deltaY > 18) advanceStory();
       else if (e.deltaY < -18) retreatStory();
@@ -1006,7 +1477,7 @@ export function ScrollExperience({
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKey);
     };
-  }, [stage, advanceStory, retreatStory]);
+  }, [stage, glimpseState, advanceStory, retreatStory]);
 
   const handleShare = () => {
     const url = typeof window !== "undefined" ? window.location.origin : EVENT_CONFIG.siteUrl;
@@ -1099,7 +1570,14 @@ export function ScrollExperience({
                 className="relative w-full flex justify-center will-change-transform"
               >
                 {/* Wider inner frame on mobile (~136% width -> fills ~92% phone screen cleanly because scroll sits inside middle 66% of 16:9 image!) */}
-                <div className="relative w-[134%] sm:w-full shrink-0 aspect-[16/9] flex items-center justify-center">
+                <div
+                  onClick={handleUnseal}
+                  className={`relative w-[134%] sm:w-full shrink-0 aspect-[16/9] flex items-center justify-center ${
+                    stage === "sealed" && assetsReady && hasDropped
+                      ? "pointer-events-auto cursor-pointer"
+                      : ""
+                  }`}
+                >
                   <img
                     src="/assets/scroll-closed.jpg"
                     alt="Rolled parchment invitation scroll tied with a golden cord"
@@ -1112,12 +1590,25 @@ export function ScrollExperience({
                     }}
                   />
 
+                  {/* Subtle expanding antique-gold ripple drawing the eye straight to the clickable red seal */}
+                  {stage === "sealed" && hasDropped && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 w-[28.5%] sm:w-[26.5%] aspect-square flex items-center justify-center"
+                    >
+                      <span className="block w-full h-full rounded-full border border-[#F5CA82]/75 animate-seal-ripple" />
+                    </div>
+                  )}
+
                   <button
                     ref={sealBtnRef}
                     type="button"
-                    onClick={handleUnseal}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleUnseal();
+                    }}
                     disabled={!assetsReady || !hasDropped || stage !== "sealed"}
-                    aria-label="Break wax seal and open Hackothsava 2027 invitation scroll"
+                    aria-label="Click or tap the red seal to open the Hackothsava 2027 invitation"
                     className={`pointer-events-auto group absolute left-1/2 top-[47%] w-[28.5%] sm:w-[26.5%] aspect-square rounded-full focus-visible:outline-[#F2D8B3] cursor-pointer ${
                       stage === "sealed" && hasDropped ? "animate-seal-pulse" : ""
                     }`}
@@ -1163,31 +1654,35 @@ export function ScrollExperience({
             <div
               ref={sealPromptRef}
               style={{ opacity: hasDropped ? 1 : 0 }}
-              className="mt-10 sm:mt-10 flex flex-col items-center gap-1.5 text-center pointer-events-auto"
+              className="mt-8 sm:mt-9 flex flex-col items-center gap-2 text-center pointer-events-auto"
             >
-              <p className="text-[11px] uppercase tracking-[0.28em] text-[#DEA975]/90 font-bold">
+              <p className="text-[11px] uppercase tracking-[0.28em] text-[#DEA975]/90 font-bold leading-[1.35]">
                 {guestName ? `For ${guestName}` : "Hackothsava 2027"}
               </p>
-              <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+              <div className="flex items-center justify-center gap-2 sm:gap-3">
                 <span aria-hidden="true" className="inline-flex items-center">
-                  <span className="h-px w-7 sm:w-10 bg-gradient-to-r from-transparent to-[#DEA975]/75" />
+                  <span className="h-px w-5 xs:w-7 sm:w-10 bg-gradient-to-r from-transparent to-[#DEA975]/75" />
                   <span className="h-1.5 w-1.5 rotate-45 bg-[#DEA975]/90 ml-1" />
                 </span>
                 <button
                   type="button"
                   onClick={handleUnseal}
                   disabled={!assetsReady || !hasDropped || stage !== "sealed"}
-                  className="animate-tap-hint inline-flex items-center gap-2 rounded-full px-2 sm:px-3 py-1 text-xl sm:text-xl font-brush tracking-wide text-[#FBEDD6] hover:text-[#DEA975] transition-colors disabled:opacity-60"
+                  className="animate-tap-hint inline-flex items-center gap-2 rounded-full border border-[#F0BC72]/80 bg-[#4A0B0A]/85 px-5 sm:px-6 py-2 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.16em] text-[#FFF1D6] leading-[1.3] shadow-[0_0_22px_rgba(232,168,78,0.28),0_8px_18px_rgba(12,2,2,0.55)] backdrop-blur-[2px] hover:border-[#FFE7AD] hover:bg-[#6B1210] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
                 >
-                  <span>Tap the wax seal to open</span>
+                  <Sparkles className="w-3.5 h-3.5 text-[#F4C878] shrink-0" aria-hidden="true" />
+                  <span className="sm:hidden">Tap to Open</span>
+                  <span className="hidden sm:inline">Click to Open</span>
                 </button>
                 <span aria-hidden="true" className="inline-flex items-center">
                   <span className="h-1.5 w-1.5 rotate-45 bg-[#DEA975]/90 mr-1" />
-                  <span className="h-px w-7 sm:w-10 bg-gradient-to-l from-transparent to-[#DEA975]/75" />
+                  <span className="h-px w-5 xs:w-7 sm:w-10 bg-gradient-to-l from-transparent to-[#DEA975]/75" />
                 </span>
               </div>
-              <p className="hidden sm:block text-[11px] text-[#E6CBA3]/65">
-                Press Enter or Space to unseal
+              <p className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.04em] leading-[1.4] text-[#F2D8B3]/85">
+                <ChevronUp className="w-3.5 h-3.5 text-[#EBB970] animate-scroll-bounce shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Tap the red seal above to unseal</span>
+                <span className="hidden sm:inline">Click the red seal above · or press Enter</span>
               </p>
             </div>
           </div>
@@ -1326,11 +1821,11 @@ export function ScrollExperience({
                 {/* Bottom-center sculpted antique-gold 8-point compass rosette medallion */}
                 <RoyalCompassMedallion />
 
-                {/* Highlighted gold Notify Me CTA + quiet Share link tucked cleanly below the scroll (Story & Reseal removed!) */}
+                {/* Highlighted gold Notify Me CTA + Glimpse scroll button + quiet Share link tucked cleanly below the scroll */}
                 {storyStep === 2 && (
                   <div
                     data-reveal="actions"
-                    className="absolute -bottom-[54px] lg:-bottom-[58px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 whitespace-nowrap"
+                    className="absolute -bottom-[54px] lg:-bottom-[58px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 lg:gap-3 whitespace-nowrap"
                   >
                     <button
                       type="button"
@@ -1339,6 +1834,15 @@ export function ScrollExperience({
                     >
                       <Bell className="w-4 h-4" strokeWidth={2.4} />
                       <span>Notify Me for Updates</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleOpenGlimpse}
+                      disabled={glimpseState !== "idle"}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/85 px-4 py-2 text-xs lg:text-sm font-bold text-[#FFE8BC] backdrop-blur-sm shadow-[0_4px_14px_rgba(12,2,2,0.45)] hover:border-[#FFE7AD] hover:bg-[#6D1311] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <Film className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#F4C878]" />
+                      <span>Glimpse</span>
                     </button>
                     <button
                       type="button"
@@ -1384,7 +1888,7 @@ export function ScrollExperience({
               <div
                 ref={mobileSheetRef}
                 style={{ clipPath: stage === "unrolling" ? "inset(50% 0px 50% 0px)" : "none" }}
-                className="relative z-20 w-full min-h-[min(64dvh,520px)] max-h-[calc(100dvh-190px)] rounded-[2px] overflow-x-hidden overflow-y-auto overscroll-contain shadow-parchment border-x-2 border-[#B8834B]/70 bg-[#F7E5C4] flex flex-col justify-center"
+                className="relative z-20 w-full min-h-[min(54dvh,460px)] max-h-[calc(100dvh-155px)] rounded-[2px] overflow-x-hidden overflow-y-auto overscroll-contain shadow-parchment border-x-2 border-[#B8834B]/70 bg-[#F7E5C4] flex flex-col"
               >
                 <img
                   src="/assets/invitation-parchment.jpg"
@@ -1404,7 +1908,7 @@ export function ScrollExperience({
                 {stage === "invitation" && storyStep !== 2 && (
                   <div
                     ref={storyOverlayRef}
-                    className="relative z-20 flex flex-col items-center justify-center text-center px-5 pt-10 pb-24"
+                    className="relative z-20 my-auto flex flex-col items-center justify-center text-center px-5 pt-10 pb-20"
                   >
                     <StoryBrushOverlay
                       step={storyStep}
@@ -1423,7 +1927,7 @@ export function ScrollExperience({
                 {stage === "invitation" && storyStep === 2 && (
                   <div
                     ref={inviteContentRef}
-                    className="relative z-20 flex flex-col items-center text-center px-4 pt-5 pb-24 xs:pb-28"
+                    className="relative z-20 my-auto flex flex-col items-center text-center px-4 pt-6 pb-20 xs:pb-24"
                   >
                     <InvitationContent
                       guestName={guestName}
@@ -1444,24 +1948,33 @@ export function ScrollExperience({
               </div>
             </div>
 
-            {/* Mobile highlighted gold Notify Me + Share bar cleanly below bottom scroll roller */}
+            {/* Mobile highlighted gold Notify Me + Glimpse + Share bar cleanly below bottom scroll roller */}
             {stage === "invitation" && storyStep === 2 && (
               <div
                 data-reveal="actions"
-                className="relative z-30 mt-3.5 flex items-center justify-center gap-2.5 px-2"
+                className="relative z-30 mt-3 flex items-center justify-center gap-2 px-1"
               >
                 <button
                   type="button"
                   onClick={onOpenNotify}
-                  className="btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-extrabold tracking-wide cursor-pointer"
+                  className="btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-3.5 xs:px-4 py-2 text-[11px] xs:text-xs font-extrabold tracking-wide cursor-pointer whitespace-nowrap"
                 >
                   <Bell className="w-3.5 h-3.5" strokeWidth={2.4} />
                   <span>Notify Me</span>
                 </button>
                 <button
                   type="button"
+                  onClick={handleOpenGlimpse}
+                  disabled={glimpseState !== "idle"}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/90 px-3 xs:px-3.5 py-2 text-[11px] xs:text-xs font-bold text-[#FFE8BC] backdrop-blur-sm shadow-[0_4px_12px_rgba(12,2,2,0.45)] cursor-pointer whitespace-nowrap disabled:opacity-60"
+                >
+                  <Film className="w-3.5 h-3.5 text-[#F4C878]" />
+                  <span>Glimpse</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleShare}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DEA975]/45 bg-[#360808]/85 px-3.5 py-2 text-xs font-bold text-[#F5DDB8] backdrop-blur-sm"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DEA975]/45 bg-[#360808]/85 px-3 py-2 text-[11px] xs:text-xs font-bold text-[#F5DDB8] backdrop-blur-sm whitespace-nowrap"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Share</span>
@@ -1469,6 +1982,35 @@ export function ScrollExperience({
               </div>
             )}
           </div>
+        )}
+
+        {/* Quiet golden status whisper displayed ONLY while scroll is closed awaiting Glimpse photos */}
+        {glimpseState === "loading" && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none fixed left-1/2 top-[22%] sm:top-[18%] -translate-x-1/2 z-[65] flex items-center gap-2 rounded-full border border-[#F2C379]/55 bg-[#2D0506]/85 px-4 py-1.5 text-xs font-bold tracking-[0.08em] text-[#FDE9C4] backdrop-blur-sm shadow-[0_6px_18px_rgba(10,1,1,0.6)]"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#F5C675] animate-pulse" aria-hidden="true" />
+            <span>Unrolling past editions…</span>
+          </div>
+        )}
+
+        {/* Full-screen curved wavy parchment Past Editions Glimpse showcase */}
+        {glimpseState === "open" && (
+          <GlimpseView
+            onBack={handleCloseGlimpse}
+            onOpenNotify={onOpenNotify}
+            loadedMap={glimpseLoadedMap}
+            scrollContentRef={glimpseContentRef}
+            leftRollerRef={glimpseLeftRollerRef}
+            rightRollerRef={glimpseRightRollerRef}
+            desktopSheetRef={glimpseDesktopSheetRef}
+            mobileSheetRef={glimpseMobileSheetRef}
+            topRollerRef={glimpseTopRollerRef}
+            bottomRollerRef={glimpseBottomRollerRef}
+            isDesktop={isWideGlimpse}
+          />
         )}
       </div>
 
@@ -1595,7 +2137,7 @@ function StoryBrushOverlay({
   return (
     <div className="flex flex-col items-center max-w-3xl">
       <div ref={metaRef} className="flex flex-col items-center">
-        <p className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.28em] text-[#8A3D05] mb-3.5">
+        <p className="text-[11px] sm:text-xs font-extrabold uppercase leading-[1.4] tracking-[0.28em] text-[#8A3D05] mb-3">
           {chapter.eyebrow}
         </p>
 
@@ -1622,8 +2164,8 @@ function StoryBrushOverlay({
           key={`c-${step}-l1`}
           text={chapter.line1}
           lineNum="1"
-          className={`font-brush text-[#4D0708] leading-[1.3] text-balance drop-shadow-[0_1px_0_rgba(255,248,234,0.85)] ${
-            wide ? "text-[2.1rem] lg:text-[2.6rem] max-w-2xl" : "text-[1.6rem] xs:text-[1.8rem]"
+          className={`font-brush text-[#4D0708] leading-[1.48] sm:leading-[1.4] py-0.5 text-balance drop-shadow-[0_1px_0_rgba(255,248,234,0.85)] ${
+            wide ? "text-[2.1rem] lg:text-[2.6rem] max-w-2xl" : "text-[1.55rem] xs:text-[1.75rem]"
           }`}
         />
 
@@ -1631,8 +2173,8 @@ function StoryBrushOverlay({
           key={`c-${step}-l2`}
           text={chapter.line2}
           lineNum="2"
-          className={`mt-4 font-brush text-[#205364] leading-[1.35] text-balance ${
-            wide ? "text-[1.4rem] lg:text-[1.78rem] max-w-2xl" : "text-[1.12rem] xs:text-[1.28rem]"
+          className={`mt-3.5 font-brush text-[#205364] leading-[1.5] sm:leading-[1.42] py-0.5 text-balance ${
+            wide ? "text-[1.4rem] lg:text-[1.78rem] max-w-2xl" : "text-[1.1rem] xs:text-[1.24rem]"
           }`}
         />
       </div>
@@ -1659,7 +2201,7 @@ function StoryBrushOverlay({
           <div className="relative h-8 w-5 rounded-full border-[1.5px] border-[#8A3D05]/55 flex items-start justify-center pt-1.5">
             <span className="h-1.5 w-1 rounded-full bg-[#5C0607] animate-scroll-bounce" />
           </div>
-          <div className="flex items-center gap-1 text-xs font-bold tracking-[0.08em]">
+          <div className="flex items-center gap-1 text-xs font-bold leading-[1.4] tracking-[0.08em]">
             <span>{chapter.hint}</span>
             <ChevronDown className="w-3.5 h-3.5 animate-scroll-bounce" />
           </div>
@@ -1716,8 +2258,8 @@ function InvitationContent({
           <span className="h-1.5 w-1.5 rotate-45 border border-[#C88E4A] bg-[#F7EAD2] ml-1" />
         </span>
         <p
-          className={`font-extrabold uppercase text-[#4B1A12] ${
-            wide ? "text-[10px] md:text-[10.5px] lg:text-[13px] tracking-[0.18em] lg:tracking-[0.22em]" : "text-[9px] xs:text-[9.5px] tracking-[0.16em]"
+          className={`font-extrabold uppercase leading-[1.4] text-[#4B1A12] ${
+            wide ? "text-[10px] md:text-[10.5px] lg:text-[13px] tracking-[0.18em] lg:tracking-[0.22em]" : "text-[9.5px] xs:text-[10px] tracking-[0.15em]"
           }`}
         >
           {EVENT_CONFIG.kicker}
@@ -1730,7 +2272,7 @@ function InvitationContent({
 
       {/* Monumental HACKOTHSAVA 2027 display lockup with side swashes */}
       <div className="mt-0.5">
-        <div className="flex items-center justify-center gap-2 lg:gap-3 overflow-hidden">
+        <div className="flex items-center justify-center gap-2 lg:gap-3 overflow-visible px-2 py-0.5 sm:-my-1.5">
           {wide && (
             <div data-reveal="flourish-l" className="hidden lg:block will-change-transform opacity-85">
               <GoldFlourish className="w-16 h-4" />
@@ -1738,8 +2280,8 @@ function InvitationContent({
           )}
           <h1
             data-reveal="title"
-            className={`font-display leading-[0.92] tracking-[0.015em] text-[#550809] will-change-transform ${
-              wide ? "text-[2.5rem] md:text-[2.85rem] lg:text-[4.35rem]" : "text-[2.05rem] xs:text-[2.3rem]"
+            className={`font-display leading-[1.24] sm:leading-[1.16] tracking-[0.015em] px-1.5 py-0.5 text-[#550809] will-change-transform ${
+              wide ? "text-[2.5rem] md:text-[2.85rem] lg:text-[4.35rem]" : "text-[1.92rem] xs:text-[2.2rem]"
             }`}
             style={{
               textShadow: "0 1px 0 #F4CE86, 0 2px 0 #B67432, 0 4px 10px rgba(72, 18, 6, 0.25)",
@@ -1756,14 +2298,14 @@ function InvitationContent({
             </div>
           )}
         </div>
-        <div className="-mt-1 flex items-center justify-center gap-2 lg:gap-3">
+        <div className="mt-0 sm:-mt-1.5 flex items-center justify-center gap-2 lg:gap-3 overflow-visible">
           <div data-reveal="flourish-l" className="will-change-transform">
             <GoldFlourish className={wide ? "w-16 lg:w-28 h-5" : "w-10 h-4"} />
           </div>
           <span
             data-reveal="year"
-            className={`font-display leading-none text-[#550809] will-change-transform ${
-              wide ? "text-[2.05rem] md:text-[2.3rem] lg:text-[3.4rem]" : "text-[1.75rem] xs:text-[2rem]"
+            className={`font-display leading-[1.2] px-1 text-[#550809] will-change-transform ${
+              wide ? "text-[2.05rem] md:text-[2.3rem] lg:text-[3.4rem]" : "text-[1.72rem] xs:text-[1.95rem]"
             }`}
             style={{
               textShadow: "0 1px 0 #F4CE86, 0 2px 0 #B67432, 0 4px 10px rgba(72, 18, 6, 0.25)",
@@ -1780,8 +2322,8 @@ function InvitationContent({
       {/* Italic tagline: Build • Solve • Innovate for Real Impact */}
       <p
         data-reveal="tagline"
-        className={`font-crest italic font-bold text-[#3D140E] ${
-          wide ? "mt-1.5 text-base lg:text-[1.28rem]" : "mt-1 text-xs"
+        className={`font-crest italic font-bold leading-[1.45] px-1 text-[#3D140E] ${
+          wide ? "mt-1 text-base lg:text-[1.28rem]" : "mt-1 text-xs xs:text-[13px]"
         }`}
       >
         {EVENT_CONFIG.tagline}

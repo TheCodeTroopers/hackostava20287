@@ -13,6 +13,7 @@ const berkshireSwash = Berkshire_Swash({
 const almendra = Almendra({
   subsets: ["latin"],
   weight: ["400", "700"],
+  style: ["normal", "italic"],
   variable: "--font-almendra",
   display: "swap",
 });

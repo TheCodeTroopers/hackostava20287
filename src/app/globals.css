@@ -103,6 +103,44 @@
   }
 }
 
+@keyframes sealRipple {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.68;
+  }
+  75%, 100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes birdFloatL {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(18px, -7px, 0);
+  }
+}
+
+@keyframes birdFloatR {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(-16px, -6px, 0);
+  }
+}
+
+@keyframes plaqueGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px rgba(255, 166, 62, 0.28));
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgba(255, 198, 92, 0.62));
+  }
+}
+
 @keyframes tapHintFloat {
   0%, 100% {
     opacity: 0.72;
@@ -354,6 +392,22 @@
   animation: sealPulse 3.2s ease-in-out infinite;
 }
 
+.animate-seal-ripple {
+  animation: sealRipple 2.4s ease-out infinite;
+}
+
+.animate-bird-float-l {
+  animation: birdFloatL 12s ease-in-out infinite;
+}
+
+.animate-bird-float-r {
+  animation: birdFloatR 14s ease-in-out infinite;
+}
+
+.animate-plaque-glow {
+  animation: plaqueGlow 4.4s ease-in-out infinite;
+}
+
 .animate-tap-hint {
   animation: tapHintFloat 2.4s ease-in-out infinite;
 }
@@ -452,6 +506,10 @@
   }
 
   .animate-seal-pulse,
+  .animate-seal-ripple,
+  .animate-bird-float-l,
+  .animate-bird-float-r,
+  .animate-plaque-glow,
   .animate-tap-hint,
   .animate-boat-bob,
   .animate-bird-glide,

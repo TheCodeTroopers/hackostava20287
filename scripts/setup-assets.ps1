@@ -23,6 +23,9 @@ $assetMap = @{
   "ornamental_teal_wave_border_1798190206491.jpg" = "wave-border.jpg"
   "coastal_parchment_bg_1798474456139.jpg"        = "coming-soon-backdrop.jpg"
   "coastal_crimson_bg_1798475012618.jpg"          = "maroon-backdrop.jpg"
+  "coastal_karnataka_sunset_bg_1798478447116.jpg"   = "glimpse-backdrop.jpg"
+  "coastal_karnataka_temple_etching_1798479184137.jpg" = "glimpse-temple-sketch.jpg"
+  "coastal_lighthouse_etching_1798479230034.jpg"       = "glimpse-lighthouse-sketch.jpg"
 }
 
 $copied = 0

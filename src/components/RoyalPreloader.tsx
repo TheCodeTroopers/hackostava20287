@@ -152,7 +152,7 @@ export function RoyalPreloader({
       gsap.set(q("[data-in='zenith']"), { y: 18, opacity: 0 });
       gsap.set(q("[data-in='tile']"), { scale: 0.35, opacity: 0 });
       gsap.set(q("[data-in='kicker']"), { y: 10, opacity: 0 });
-      gsap.set(q("[data-in='title']"), { clipPath: "inset(0% 0% 100% 0%)", y: 24, opacity: 0 });
+      gsap.set(q("[data-in='title']"), { clipPath: "inset(-22% -14% 100% -14%)", y: 24, opacity: 0 });
       gsap.set(q("[data-in='flourish-l']"), { clipPath: "inset(0% 0% 0% 100%)", opacity: 0 });
       gsap.set(q("[data-in='flourish-r']"), { clipPath: "inset(0% 100% 0% 0%)", opacity: 0 });
       gsap.set(q("[data-in='tagline']"), { y: 10, opacity: 0 });
@@ -177,17 +177,24 @@ export function RoyalPreloader({
       tl.to(q("[data-in='kicker']"), { y: 0, opacity: 1, duration: 0.42, ease: "power2.out" }, 0.5)
         .to(
           q("[data-in='title']"),
-          { clipPath: "inset(0% 0% 0% 0%)", y: 0, opacity: 1, duration: 0.66, ease: "power4.out" },
+          {
+            clipPath: "inset(-22% -14% -22% -14%)",
+            y: 0,
+            opacity: 1,
+            duration: 0.66,
+            ease: "power4.out",
+            clearProps: "clipPath",
+          },
           0.56
         )
         .to(
           q("[data-in='flourish-l']"),
-          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.52, ease: "power2.out" },
+          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.52, ease: "power2.out", clearProps: "clipPath" },
           0.74
         )
         .to(
           q("[data-in='flourish-r']"),
-          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.52, ease: "power2.out" },
+          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.52, ease: "power2.out", clearProps: "clipPath" },
           0.74
         )
         .to(q("[data-in='tagline']"), { y: 0, opacity: 1, duration: 0.44, ease: "power2.out" }, 0.8)
@@ -227,7 +234,7 @@ export function RoyalPreloader({
       {/* Responsive wrapper scales gracefully on short laptop viewports (e.g. 1280x720 / 1366x768) */}
       <div
         ref={contentRef}
-        className="relative z-10 w-full max-w-[860px] flex flex-col items-center will-change-transform [@media(max-height:740px)]:scale-[0.88] [@media(max-height:640px)]:scale-[0.78]"
+        className="relative z-10 w-full max-w-[860px] flex flex-col items-center will-change-transform [@media(max-height:740px)]:sm:scale-[0.88] [@media(max-height:640px)]:sm:scale-[0.78]"
       >
         {/* ================= CREST EMBLEM + ASTROLABE + 6 GLOWING TILES (proportional on tablet & desktop) ================= */}
         <div className="relative flex items-center justify-center h-[196px] w-[196px] sm:h-[246px] sm:w-[246px] lg:h-[272px] lg:w-[272px] sm:scale-[0.84] md:scale-[0.9] lg:scale-[0.96] xl:scale-100 transition-transform">
@@ -354,18 +361,18 @@ export function RoyalPreloader({
         </div>
 
         {/* ================= MOLTEN-GOLD GRADIENT DISPLAY LOCKUP ================= */}
-        <div className="mt-1 flex items-center justify-center gap-2 sm:gap-4 max-w-full">
+        <div className="mt-1 flex items-center justify-center gap-1.5 sm:gap-4 max-w-full">
           <div data-in="flourish-l" style={{ opacity: 0 }}>
-            <GoldFlourish className="hidden xs:block w-8 sm:w-16 lg:w-24 h-5" />
+            <GoldFlourish className="hidden xs:block w-7 sm:w-16 lg:w-24 h-5" />
           </div>
-          <div className="overflow-hidden">
+          <div className="overflow-visible px-1 py-1 -my-1 sm:-my-1.5">
             <h1
               data-in="title"
               style={{
                 opacity: 0,
                 filter: "drop-shadow(0 4px 18px rgba(245, 168, 72, 0.28))",
               }}
-              className="font-display text-[1.95rem] xs:text-[2.25rem] sm:text-[3.35rem] lg:text-[4.15rem] leading-[1.04] bg-gradient-to-b from-[#FFF4CC] via-[#F4C776] to-[#CC843A] bg-clip-text text-transparent will-change-transform whitespace-nowrap"
+              className="font-display text-[1.68rem] xs:text-[1.82rem] sm:text-[3.05rem] md:text-[3.35rem] lg:text-[4.15rem] leading-[1.28] sm:leading-[1.22] px-2 py-1 bg-gradient-to-b from-[#FFF4CC] via-[#F4C776] to-[#CC843A] bg-clip-text text-transparent will-change-transform whitespace-nowrap"
             >
               <span className="inline-block">H</span>
               <span className="font-crest font-bold tracking-[0.035em] text-[0.78em] align-[0.04em]">
@@ -375,14 +382,14 @@ export function RoyalPreloader({
             </h1>
           </div>
           <div data-in="flourish-r" style={{ opacity: 0 }}>
-            <GoldFlourish flip className="hidden xs:block w-8 sm:w-16 lg:w-24 h-5" />
+            <GoldFlourish flip className="hidden xs:block w-7 sm:w-16 lg:w-24 h-5" />
           </div>
         </div>
 
         <p
           data-in="tagline"
           style={{ opacity: 0 }}
-          className="mt-1.5 font-crest italic text-sm xs:text-base sm:text-xl font-bold text-[#FBE8C8] tracking-[0.02em] drop-shadow-[0_1px_6px_rgba(18,2,2,0.8)]"
+          className="mt-0.5 font-crest italic text-sm xs:text-base sm:text-xl leading-[1.42] px-1 font-bold text-[#FBE8C8] tracking-[0.02em] drop-shadow-[0_1px_6px_rgba(18,2,2,0.8)]"
         >
           Build • Solve • Innovate for Real Impact
         </p>
@@ -478,7 +485,7 @@ export function RoyalPreloader({
                     <Icon className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.9} />
                   </div>
                   <p
-                    className={`mt-1.5 sm:mt-2 text-[9px] xs:text-[9.5px] sm:text-[11px] font-semibold leading-tight transition-colors duration-300 ${
+                    className={`mt-1.5 sm:mt-2 text-[9.5px] xs:text-[10px] sm:text-[11px] font-semibold leading-[1.38] sm:leading-[1.32] transition-colors duration-300 ${
                       active ? "text-[#FCEAD0]" : "text-[#E6C59C]/80"
                     }`}
                   >
