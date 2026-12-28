@@ -1,0 +1,478 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --maroon-bg: #3b1010;
+  --maroon-deep: #240808;
+  --maroon-btn: #5c0607;
+  --maroon-hover: #751113;
+  --parchment: #fbedd6;
+  --parchment-soft: #f7ead2;
+  --parchment-warm: #f2dec0;
+  --parchment-edge: #dfc094;
+  --gold-accent: #dea975;
+  --gold-deep: #a56e38;
+  --sea-blue: #557b84;
+  --sea-deep: #1e5466;
+  --terracotta: #8a3d05;
+  --ink-primary: #36120e;
+  --ink-muted: #5f3a2e;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--maroon-bg);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    font-family: var(--font-nunito), system-ui, sans-serif;
+    background-color: var(--parchment-soft);
+  }
+}
+
+/* Exact cold-press watercolor parchment paper texture layered seamlessly everywhere */
+.parchment-surface {
+  background-color: var(--parchment-soft);
+  background-image:
+    url("/assets/parchment-texture.jpg"),
+    radial-gradient(circle at 20% 15%, rgba(255, 248, 234, 0.55) 0%, rgba(242, 222, 192, 0.25) 60%, rgba(218, 186, 140, 0.35) 100%);
+  background-size: 560px 560px, cover;
+  background-repeat: repeat, no-repeat;
+  background-blend-mode: multiply, normal;
+}
+
+/* Fine SVG cellulose-grain overlay enhancing authentic hand-painted paper tactility */
+.paper-grain-overlay {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* Rich glowing royal crimson-maroon backdrop matching reference brightness & warmth */
+.maroon-stage {
+  background:
+    radial-gradient(ellipse 72% 64% at 50% 44%, #7c1e16 0%, #58120e 45%, #340808 82%, #220505 100%);
+}
+
+/* Soft edge masking so parchment illustrations fuse invisibly into the global paper grain */
+.hero-backdrop-blend {
+  mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%);
+}
+
+/* Tactile cylindrical shading for the vertical parchment curl roller (State 4 transition) */
+.curl-cylinder {
+  background:
+    linear-gradient(
+      90deg,
+      #59371e 0%,
+      #b78958 10%,
+      #ebd3af 28%,
+      #fbf0dc 44%,
+      #e6c89e 68%,
+      #9a6a3f 88%,
+      #4a2815 100%
+    );
+  box-shadow:
+    inset 0 0 26px rgba(68, 34, 14, 0.25),
+    18px 0 42px -4px rgba(32, 9, 7, 0.45),
+    -6px 0 18px rgba(32, 9, 7, 0.28);
+}
+
+/* Subtle embossed hairline separator for the wooden roller caps */
+.roller-shadow {
+  filter: drop-shadow(0 16px 22px rgba(20, 4, 4, 0.58));
+}
+
+/* GPU-composited ambient animations (transform, opacity, clip-path only!) */
+@keyframes sealPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 10px 22px rgba(15, 2, 2, 0.65));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.032);
+    filter: drop-shadow(0 14px 30px rgba(222, 169, 117, 0.34));
+  }
+}
+
+@keyframes tapHintFloat {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes boatBob {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translate3d(3px, -5px, 0) rotate(1.4deg);
+  }
+}
+
+@keyframes birdGlide {
+  0% {
+    transform: translate3d(-12vw, 0px, 0) scale(0.92);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(18vw, -10px, 0) scale(1);
+    opacity: 0.85;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(48vw, -4px, 0) scale(0.88);
+    opacity: 0;
+  }
+}
+
+@keyframes wingFlap {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes waveDrift {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(-12px, 2px, 0);
+  }
+}
+
+@keyframes sunGlow {
+  0%, 100% {
+    opacity: 0.36;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.56;
+    transform: scale(1.09);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 80px), var(--dy, 220px), 0) rotate(var(--rot, 320deg)) scale(0.4);
+  }
+}
+
+@keyframes scrollBounce {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+@keyframes cloudDriftL {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -4px, 0) scale(1.03);
+  }
+}
+
+@keyframes cloudDriftR {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-28px, 3px, 0) scale(1.03);
+  }
+}
+
+@keyframes compassSlowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-ring-spin {
+  transform-origin: center center;
+  animation: compassSlowSpin 90s linear infinite;
+}
+
+@keyframes waveTide {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0px, -6px, 0);
+  }
+}
+
+@keyframes beaconSweep {
+  0%, 100% {
+    opacity: 0.08;
+    transform: rotate(-10deg) scaleX(0.95);
+  }
+  50% {
+    opacity: 0.24;
+    transform: rotate(6deg) scaleX(1.08);
+  }
+}
+
+@keyframes emberFloat {
+  0% {
+    transform: translate3d(0px, 18px, 0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.48;
+  }
+  100% {
+    transform: translate3d(var(--ex, 18px), -95px, 0) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes plaqueSheen {
+  0%, 72% {
+    transform: translateX(0%) skewX(-22deg);
+    opacity: 0;
+  }
+  78% {
+    opacity: 1;
+  }
+  96%, 100% {
+    transform: translateX(480%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes notifyPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 rgba(242, 189, 102, 0.52),
+      0 8px 22px -4px rgba(18, 2, 2, 0.65),
+      inset 0 1px 0 rgba(255, 248, 224, 0.72);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(242, 189, 102, 0),
+      0 10px 26px -4px rgba(235, 168, 72, 0.48),
+      inset 0 1px 0 rgba(255, 248, 224, 0.85);
+  }
+}
+
+.btn-notify-gold {
+  background: linear-gradient(180deg, #ffe7ad 0%, #eab25c 55%, #c78130 100%);
+  color: #360708;
+  border: 1.5px solid #fff0c4;
+  animation: notifyPulse 2.6s ease-in-out infinite;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+}
+
+.btn-notify-gold:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.06);
+}
+
+.btn-notify-gold:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.animate-plaque-sheen {
+  animation: plaqueSheen 6.5s ease-in-out infinite;
+}
+
+.animate-cloud-l {
+  animation: cloudDriftL 24s ease-in-out infinite;
+}
+
+.animate-cloud-r {
+  animation: cloudDriftR 28s ease-in-out infinite;
+}
+
+.animate-compass-spin {
+  transform-origin: 600px 360px;
+  animation: compassSlowSpin 120s linear infinite;
+}
+
+.animate-wave-tide {
+  animation: waveTide 7.5s ease-in-out infinite;
+}
+
+.animate-beacon {
+  transform-origin: right center;
+  animation: beaconSweep 8.5s ease-in-out infinite;
+}
+
+.animate-ember {
+  animation: emberFloat var(--edur, 9s) ease-in-out infinite;
+  animation-delay: var(--edelay, 0s);
+}
+
+.animate-seal-pulse {
+  animation: sealPulse 3.2s ease-in-out infinite;
+}
+
+.animate-tap-hint {
+  animation: tapHintFloat 2.4s ease-in-out infinite;
+}
+
+.animate-boat-bob {
+  animation: boatBob 4.8s ease-in-out infinite;
+}
+
+.animate-bird-glide {
+  animation: birdGlide 22s linear infinite;
+}
+
+.animate-wing-flap {
+  transform-origin: center;
+  animation: wingFlap 1.15s ease-in-out infinite;
+}
+
+.animate-wave-drift {
+  animation: waveDrift 9s ease-in-out infinite;
+}
+
+.animate-sun-glow {
+  animation: sunGlow 6.5s ease-in-out infinite;
+}
+
+.animate-petal {
+  animation: petalFall var(--dur, 1.4s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.animate-scroll-bounce {
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+/* Primary maroon CTA pill matching the mockup */
+.btn-maroon {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #6f0f10 0%, #5c0607 62%, #470405 100%);
+  color: #fbedd6;
+  box-shadow:
+    0 8px 20px -4px rgba(64, 6, 7, 0.48),
+    inset 0 1px 0 rgba(255, 229, 198, 0.28);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, filter 220ms ease;
+}
+
+.btn-maroon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 224, 178, 0.22) 50%, transparent 65%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+.btn-maroon:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 26px -4px rgba(64, 6, 7, 0.56),
+    inset 0 1px 0 rgba(255, 232, 204, 0.38);
+  filter: brightness(1.06);
+}
+
+.btn-maroon:hover::after {
+  animation: shimmerSweep 0.9s ease forwards;
+}
+
+.btn-maroon:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+/* Secondary cream outline button matching "Explore Challenges" */
+.btn-parchment-outline {
+  background: rgba(251, 237, 214, 0.72);
+  border: 1.5px solid rgba(114, 65, 39, 0.48);
+  color: #3b1010;
+  backdrop-filter: blur(4px);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, border-color 220ms ease;
+}
+
+.btn-parchment-outline:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 246, 231, 0.95);
+  border-color: #5c0607;
+}
+
+/* Keep focus outlines high-contrast & regal for keyboard navigation */
+*:focus-visible {
+  outline: 2.5px solid #dea975;
+  outline-offset: 3px;
+}
+
+/* Strictly honor prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-seal-pulse,
+  .animate-tap-hint,
+  .animate-boat-bob,
+  .animate-bird-glide,
+  .animate-wing-flap,
+  .animate-wave-drift,
+  .animate-sun-glow,
+  .animate-petal,
+  .animate-scroll-bounce,
+  .animate-cloud-l,
+  .animate-cloud-r,
+  .animate-compass-spin,
+  .animate-ring-spin,
+  .animate-wave-tide,
+  .animate-beacon,
+  .animate-ember,
+  .animate-plaque-sheen,
+  .btn-notify-gold {
+    animation: none !important;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
