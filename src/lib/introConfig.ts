@@ -37,7 +37,7 @@ export const INTRO_CONFIG = {
   titlePrefix: "H",
   titleMain: "ACKOTSAVA",
   titleYear: "2027",
-  taglineText: "Build • Solve • Innovate for Real Impact",
+  taglineText: "Imagine • Create • Celebrate",
 
   /** Custom illustration plates (falls back cleanly to detailed SVG if missing) */
   assets: {

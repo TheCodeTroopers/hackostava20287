@@ -482,7 +482,7 @@ export function GlimpseView({
                 className="font-crest italic font-bold text-[#FBEAD0] leading-[1.35] tracking-[0.03em] whitespace-nowrap drop-shadow-[0_2px_6px_rgba(18,2,2,0.88)]"
                 style={{ fontSize: "clamp(11px, 1.32vw, 21px)" }}
               >
-                Build • Solve • Innovate for Real Impact
+                Imagine • Create • Celebrate
               </p>
               <span className="h-[1px] w-[4vw] max-w-[60px] bg-gradient-to-l from-transparent to-[#F2B65A]/80" />
             </div>
@@ -1097,7 +1097,7 @@ export function GlimpseView({
                   </div>
 
                   <p className="mt-0.5 font-crest italic font-bold text-[12.5px] xs:text-[13.5px] leading-[1.35] text-[#3B110B]">
-                    Build • Solve • Innovate for Real Impact
+                    Imagine • Create • Celebrate
                   </p>
 
                   {/* Wide sculpted maroon & gold notched COMING SOON plaque matching reference proportion */}

@@ -5,7 +5,7 @@ export const EVENT_CONFIG = {
   name: "Hackotsava 2027",
   inviteLine: "You are Cordially Invited to",
   kicker: "A National Level Hackathon",
-  tagline: "Build • Solve • Innovate for Real Impact",
+  tagline: "Imagine • Create • Celebrate",
   dateLabel: "Jan 22 – 24, 2027",
   venue: "SMVITM, Udupi",
   venueFull: "Shri Madhwa Vadiraja Institute of Technology & Management, Bantakal, Udupi",

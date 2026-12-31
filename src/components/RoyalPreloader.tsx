@@ -484,7 +484,7 @@ export function RoyalPreloader({
           style={{ opacity: 0 }}
           className="mt-0.5 font-crest italic text-sm xs:text-base sm:text-xl leading-[1.42] px-1 font-bold text-[#FBE8C8] tracking-[0.02em] drop-shadow-[0_1px_6px_rgba(18,2,2,0.8)]"
         >
-          Build • Solve • Innovate for Real Impact
+          Imagine • Create • Celebrate
         </p>
 
         {/* Delicate diamond rule */}

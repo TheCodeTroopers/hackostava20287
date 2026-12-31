@@ -3125,7 +3125,7 @@ function InvitationContent({
         </div>
       </div>
 
-      {/* Italic tagline: Build • Solve • Innovate for Real Impact */}
+      {/* Italic tagline: Imagine • Create • Celebrate */}
       <p
         data-reveal="tagline"
         className={`font-crest italic font-bold leading-[1.28] px-1 text-[#3D140E] ${
