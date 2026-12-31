@@ -36,7 +36,7 @@ export function LandingSections({
 
   const handleShare = () => {
     const url = typeof window !== "undefined" ? window.location.origin : EVENT_CONFIG.siteUrl;
-    const text = `Join us at Hackotsava 2027 (Jan 22 – 24, 2027 · SMVITM, Udupi). Unseal the scroll: ${url}`;
+    const text = `Join us at Hackotsava 2027 (Mar 12 – 13, 2027 · SMVITM, Udupi). Unseal the scroll: ${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 

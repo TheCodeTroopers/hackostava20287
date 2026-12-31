@@ -2112,7 +2112,7 @@ export function ScrollExperience({
       typeof window !== "undefined"
         ? window.location.origin
         : EVENT_CONFIG.siteUrl;
-    const text = `You are cordially invited to Hackotsava 2027 (Jan 22 – 24, 2027 at SMVITM, Udupi)! Unseal the invitation: ${url}`;
+    const text = `You are cordially invited to Hackotsava 2027 (Mar 12 – 13, 2027 at SMVITM, Udupi)! Unseal the invitation: ${url}`;
     window.open(
       `https://wa.me/?text=${encodeURIComponent(text)}`,
       "_blank",
