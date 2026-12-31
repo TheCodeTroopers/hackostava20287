@@ -1,8 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Calendar, Clock, Hourglass, Zap } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Calendar, Clock, Hourglass, Volume2, VolumeX, Zap } from "lucide-react";
 import { EVENT_CONFIG } from "@/lib/eventConfig";
+import {
+  isDoomsdayAudioMissing,
+  isSharedAudioRunning,
+  playDoomsdayTick,
+  startDoomsdayLoop,
+  stopDoomsdayLoop,
+  unlockSharedAudio,
+} from "@/lib/sound";
 
 interface TimeLeft {
   days: number;
@@ -32,21 +40,90 @@ function pad(n: number): string {
 export function CountdownTimer({
   compact = false,
   variant = "parchment",
+  enableTickSound = false,
   className = "",
 }: {
   compact?: boolean;
   variant?: "parchment" | "royal";
+  enableTickSound?: boolean;
   className?: string;
 }) {
   const [time, setTime] = useState<TimeLeft | null>(null);
+  const [tickPulse, setTickPulse] = useState(false);
+  const [tickMuted, setTickMuted] = useState(false);
+  const [audioActive, setAudioActive] = useState(false);
+
+  const lastSecRef = useRef<number | null>(null);
+  const tickMutedRef = useRef(false);
+  const enableTickRef = useRef(enableTickSound);
 
   useEffect(() => {
-    setTime(computeTimeLeft(EVENT_CONFIG.targetIso));
-    const id = window.setInterval(() => {
-      setTime(computeTimeLeft(EVENT_CONFIG.targetIso));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
+    tickMutedRef.current = tickMuted;
+    enableTickRef.current = enableTickSound;
+  }, [tickMuted, enableTickSound]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (enableTickSound && !tickMuted) {
+      void startDoomsdayLoop().then((ok) => {
+        if (!cancelled) setAudioActive(ok || isSharedAudioRunning());
+      });
+    } else if (!enableTickSound || tickMuted) {
+      stopDoomsdayLoop();
+    }
+
+    const step = () => {
+      const next = computeTimeLeft(EVENT_CONFIG.targetIso);
+      setTime(next);
+
+      if (next.isLive) {
+        stopDoomsdayLoop();
+        return;
+      }
+
+      if (lastSecRef.current !== next.seconds) {
+        lastSecRef.current = next.seconds;
+        setTickPulse(true);
+        window.setTimeout(() => setTickPulse(false), 160);
+
+        // Synthesized tick fallback strictly if `/assets/doomsday-clock.mp3` fails to load
+        if (
+          enableTickRef.current &&
+          !tickMutedRef.current &&
+          isDoomsdayAudioMissing() &&
+          isSharedAudioRunning()
+        ) {
+          playDoomsdayTick(next.seconds);
+        }
+      }
+      setAudioActive(isSharedAudioRunning());
+    };
+
+    step();
+    const id = window.setInterval(step, 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+      if (enableTickSound) stopDoomsdayLoop();
+    };
+  }, [enableTickSound, tickMuted]);
+
+  const handleToggleTick = () => {
+    if (!tickMuted && audioActive) {
+      setTickMuted(true);
+      stopDoomsdayLoop();
+      return;
+    }
+    unlockSharedAudio();
+    setTickMuted(false);
+    void startDoomsdayLoop().then((ok) => {
+      setAudioActive(ok || isSharedAudioRunning());
+      if (!ok && isDoomsdayAudioMissing() && time && !time.isLive) {
+        playDoomsdayTick(time.seconds);
+      }
+    });
+  };
 
   if (time?.isLive) {
     return (
@@ -56,7 +133,7 @@ export function CountdownTimer({
         className={`inline-flex items-center gap-2 rounded-full border-2 border-[#E6B26B] bg-[#5C0607] px-6 py-2 text-[#FBEDD6] font-bold tracking-wide shadow-button ${className}`}
       >
         <span className="h-2.5 w-2.5 rounded-full bg-[#F2CA85] animate-pulse" aria-hidden="true" />
-        <span>Hackothsava is live</span>
+        <span>It&apos;s Time</span>
       </div>
     );
   }
@@ -68,61 +145,66 @@ export function CountdownTimer({
     { label: "SECONDS", value: time ? pad(time.seconds) : "--", Icon: Zap },
   ];
 
-  // Signature ornate maroon & antique-gold royal crest badges matching the reference design!
+  // Compact royal maroon & antique-gold Doomsday countdown plaques (zero date text!)
   if (variant === "royal") {
     return (
       <div
         role="timer"
-        aria-label="Countdown to Hackothsava 2027"
-        style={{ perspective: "900px" }}
-        className={`flex items-center justify-center ${compact ? "gap-1.5" : "gap-2 sm:gap-3 lg:gap-3.5"} ${className}`}
+        aria-label="Countdown timer"
+        className={`relative inline-flex items-center justify-center ${
+          compact ? "gap-1.5" : "gap-2 sm:gap-2.5 lg:gap-3"
+        } ${className}`}
       >
         {units.map((unit, idx) => {
           const { Icon } = unit;
+          const isSec = unit.label === "SECONDS";
           return (
             <React.Fragment key={unit.label}>
               <div
                 data-reveal="countdown-badge"
-                className={`relative flex flex-col items-center will-change-transform ${compact ? "pt-2.5" : "pt-3"}`}
+                className={`relative flex flex-col items-center ${compact ? "pt-2" : "pt-2.5"}`}
               >
-                {/* Circular antique-gold & maroon crown icon tab */}
+                {/* Small crown icon tab */}
                 <div
                   aria-hidden="true"
                   className={`absolute top-0 z-20 flex items-center justify-center rounded-full border-[1.5px] border-[#F0C782] bg-gradient-to-b from-[#7B1412] to-[#4A0607] text-[#F9E3B8] shadow-[0_3px_8px_rgba(32,4,4,0.45)] ${
-                    compact ? "h-6 w-6" : "h-7 w-7 lg:h-8 lg:w-8"
+                    compact ? "h-5 w-5" : "h-6 w-6 lg:h-7 lg:w-7"
                   }`}
                 >
-                  <Icon className={compact ? "w-3 h-3" : "w-3.5 h-3.5 lg:w-4 lg:h-4"} strokeWidth={2.2} />
+                  <Icon className={compact ? "w-2.5 h-2.5" : "w-3 h-3 lg:w-3.5 lg:h-3.5"} strokeWidth={2.2} />
                 </div>
 
-                {/* Sculpted octagonal/scalloped maroon plaque with double gold border */}
+                {/* Sculpted maroon plaque with double gold border + crisp Doomsday tick pulse on seconds */}
                 <div
-                  className={`relative flex flex-col items-center justify-center border-2 border-[#E6B36D] bg-gradient-to-b from-[#6B100F] via-[#530708] to-[#3A0405] shadow-[0_10px_22px_-6px_rgba(38,5,5,0.58),inset_0_1px_0_rgba(255,224,168,0.35)] ${
+                  className={`relative flex flex-col items-center justify-center border-[1.5px] bg-gradient-to-b from-[#6B100F] via-[#530708] to-[#3A0405] transition-transform duration-150 ${
+                    isSec && tickPulse
+                      ? "border-[#FFF1C4] scale-[1.06] shadow-[0_0_22px_rgba(255,204,116,0.68),inset_0_1px_0_rgba(255,244,210,0.55)]"
+                      : "border-[#E6B36D] shadow-[0_8px_18px_-6px_rgba(38,5,5,0.55),inset_0_1px_0_rgba(255,224,168,0.35)]"
+                  } ${
                     compact
-                      ? "w-[62px] xs:w-[68px] h-[64px] rounded-[14px] pt-2.5"
-                      : "w-[78px] lg:w-[92px] h-[78px] lg:h-[88px] rounded-[18px] pt-3"
+                      ? "w-[56px] xs:w-[62px] h-[54px] rounded-[12px] pt-2"
+                      : "w-[70px] lg:w-[82px] h-[60px] lg:h-[68px] rounded-[14px] pt-2"
                   }`}
                 >
-                  {/* Delicate inner hairline gold trim */}
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-[3px] border border-[#E6B36D]/45 ${
-                      compact ? "rounded-[10px]" : "rounded-[14px]"
+                    className={`pointer-events-none absolute inset-[2.5px] border border-[#E6B36D]/40 ${
+                      compact ? "rounded-[9px]" : "rounded-[11px]"
                     }`}
                   />
                   <span
                     className={`font-crest font-bold tabular-nums leading-none text-[#FFF2D9] drop-shadow-[0_2px_4px_rgba(24,2,2,0.75)] ${
-                      compact ? "text-xl xs:text-[1.45rem]" : "text-[1.9rem] lg:text-[2.3rem]"
+                      compact ? "text-[1.2rem] xs:text-[1.35rem]" : "text-[1.52rem] lg:text-[1.85rem]"
                     }`}
                   >
                     {unit.value}
                   </span>
                   <span
-                    className={`mt-1 uppercase font-extrabold tracking-[0.14em] text-[#E6BA7A] ${
-                      compact ? "text-[7px]" : "text-[9px] lg:text-[9.5px]"
+                    className={`mt-0.5 uppercase font-extrabold tracking-[0.12em] text-[#E6BA7A] ${
+                      compact ? "text-[6.5px]" : "text-[8px] lg:text-[8.5px]"
                     }`}
                   >
-                    {unit.label}
+                    {unit.label === "MINUTES" ? "MINS" : unit.label === "SECONDS" ? "SECS" : unit.label}
                   </span>
                 </div>
               </div>
@@ -130,15 +212,34 @@ export function CountdownTimer({
               {idx < units.length - 1 && (
                 <div
                   aria-hidden="true"
-                  data-reveal="countdown-dot"
-                  className={`flex items-center will-change-transform ${compact ? "pt-2.5" : "pt-3"}`}
+                  className={`flex flex-col items-center justify-center gap-1 ${compact ? "pt-2" : "pt-2.5"}`}
                 >
-                  <span className="h-[5px] w-[5px] rotate-45 bg-[#D49752] shadow-[0_0_6px_rgba(230,179,109,0.55)]" />
+                  <span className="h-[4px] w-[4px] rounded-full bg-[#B86E2A]" />
+                  <span className="h-[4px] w-[4px] rounded-full bg-[#B86E2A]" />
                 </div>
               )}
             </React.Fragment>
           );
         })}
+
+        {/* Quiet tiny speaker icon to mute/unmute the Doomsday tick anytime */}
+        {enableTickSound && (
+          <button
+            type="button"
+            onClick={handleToggleTick}
+            aria-label={tickMuted || !audioActive ? "Unmute countdown tick" : "Mute countdown tick"}
+            title={tickMuted || !audioActive ? "Enable tick sound" : "Mute tick sound"}
+            className={`ml-1 inline-flex items-center justify-center rounded-full border border-[#C68D51]/70 bg-[#5C0607]/85 text-[#FFE4A6] hover:bg-[#7A1212] transition-colors cursor-pointer shrink-0 ${
+              compact ? "h-6 w-6 mt-2" : "h-7 w-7 mt-2.5"
+            }`}
+          >
+            {tickMuted || !audioActive ? (
+              <VolumeX className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} />
+            ) : (
+              <Volume2 className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} />
+            )}
+          </button>
+        )}
       </div>
     );
   }
@@ -147,7 +248,7 @@ export function CountdownTimer({
   return (
     <div
       role="timer"
-      aria-label="Countdown to Hackothsava 2027"
+      aria-label="Countdown timer"
       className={`flex items-center justify-center ${compact ? "gap-1.5 sm:gap-2.5" : "gap-2.5 sm:gap-4"} ${className}`}
     >
       {units.map((unit, idx) => (

@@ -794,9 +794,9 @@ export function GlimpseView({
                   transformOrigin: "50% 50%",
                 }}
               >
-                <div className="relative w-full h-full rotate-[11.4deg] scale-x-[1.12]" style={{ filter: "brightness(0.96) saturate(1.25)" }}>
+                <div className="relative w-full h-full rotate-[11.4deg] scale-x-[1.12]">
                   <span
-                    className="pointer-events-none absolute -inset-x-5 inset-y-6 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,154,46,0.62)_0%,transparent_72%)] blur-[10px]"
+                    className="pointer-events-none absolute -inset-x-7 inset-y-4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,154,46,0.52)_0%,transparent_72%)]"
                   />
                   <ScrollRoller position="left" orientation="vertical" className="!w-full !h-full" />
                 </div>
@@ -814,9 +814,9 @@ export function GlimpseView({
                   transformOrigin: "50% 50%",
                 }}
               >
-                <div className="relative w-full h-full -rotate-[11.4deg] scale-x-[1.12]" style={{ filter: "brightness(0.96) saturate(1.25)" }}>
+                <div className="relative w-full h-full -rotate-[11.4deg] scale-x-[1.12]">
                   <span
-                    className="pointer-events-none absolute -inset-x-5 inset-y-6 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,154,46,0.62)_0%,transparent_72%)] blur-[10px]"
+                    className="pointer-events-none absolute -inset-x-7 inset-y-4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,154,46,0.52)_0%,transparent_72%)]"
                   />
                   <ScrollRoller position="right" orientation="vertical" className="!w-full !h-full" />
                 </div>

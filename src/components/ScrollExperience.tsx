@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import {
+  ArrowRight,
   Bell,
   ChevronDown,
   ChevronUp,
@@ -12,11 +13,13 @@ import {
 } from "lucide-react";
 import { EVENT_CONFIG } from "@/lib/eventConfig";
 import { GLIMPSE_ASSETS, GLIMPSE_PHOTOS } from "@/lib/glimpseConfig";
-import { playScrollOpenChime, playSealTap } from "@/lib/sound";
+import { INTRO_CONFIG } from "@/lib/introConfig";
+import { playScrollOpenChime, playSealTap, unlockSharedAudio } from "@/lib/sound";
 import { GoldFlourish } from "./OrnamentalSvg";
 import { ScrollRoller } from "./ScrollRoller";
 import { MaroonEtchingBackdrop } from "./MaroonEtchingBackdrop";
-import { RoyalPreloader } from "./RoyalPreloader";
+import { CinematicIntro } from "./CinematicIntro";
+import { CountdownTimer } from "./CountdownTimer";
 import { GlimpseView } from "./GlimpseView";
 import {
   ComingSoonBanner,
@@ -94,7 +97,9 @@ export function ScrollExperience({
   onComplete: () => void;
 }) {
   const [assetsReady, setAssetsReady] = useState(false);
-  const [loadProgress, setLoadProgress] = useState(0);
+  const [, setLoadProgress] = useState(0);
+  const [introResolved, setIntroResolved] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [showPetals, setShowPetals] = useState(false);
   const [logoFallback, setLogoFallback] = useState(false);
@@ -157,6 +162,27 @@ export function ScrollExperience({
   const wheelLockRef = useRef(false);
   const touchStartYRef = useRef<number | null>(null);
 
+  // Play the 21s Cinematic Theatre Intro once per browser session (use ?intro=1 to replay)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const forceIntro = params.get("intro") === "1";
+      const forceOpen = params.get("open") === "1";
+      const seen = window.sessionStorage.getItem(INTRO_CONFIG.sessionKey) === "1";
+      if (!forceIntro && (seen || forceOpen)) {
+        setShowIntro(false);
+        setPreloaderDone(true);
+      } else {
+        setShowIntro(true);
+      }
+    } catch {
+      setShowIntro(false);
+      setPreloaderDone(true);
+    } finally {
+      setIntroResolved(true);
+    }
+  }, []);
+
   // Responsive checks: horizontal Coming Soon scroll (>= 768px) & 16:9 Glimpse canvas (>= 1024px)
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -188,7 +214,13 @@ export function ScrollExperience({
       GLIMPSE_ASSETS.lighthouseSketch,
     ];
     if (!comingSoonOnly) {
-      localAssets.push("/assets/hero-backdrop.jpg", "/assets/wave-border.jpg");
+      localAssets.push(
+        "/assets/hero-backdrop.jpg",
+        "/assets/wave-border.jpg",
+        "/assets/card-weather.jpg",
+        "/assets/card-rural.jpg",
+        "/assets/card-career.jpg"
+      );
     }
 
     const total = localAssets.length + GLIMPSE_PHOTOS.length + 1; // +1 for webfonts
@@ -385,6 +417,7 @@ export function ScrollExperience({
         const flourishR = rootRef.current?.querySelectorAll("[data-reveal='flourish-r']");
         const tagline = rootRef.current?.querySelector("[data-reveal='tagline']");
         const banner = rootRef.current?.querySelector("[data-reveal='banner']");
+        const countdownBadges = rootRef.current?.querySelectorAll("[data-reveal='countdown-badge']");
         const announce = rootRef.current?.querySelector("[data-reveal='announce']");
         const subtitle = rootRef.current?.querySelector("[data-reveal='subtitle']");
         const featureTiles = rootRef.current?.querySelectorAll("[data-reveal='feature-tile']");
@@ -392,13 +425,12 @@ export function ScrollExperience({
 
         if (inviteContentRef.current) gsap.set(inviteContentRef.current, { opacity: 1 });
 
-        // 1. Crown crest stamps down into the cupola dome with gold halo ring flash
+        // 1. Crown crest stamps straight down into dead-center cupola dome (no xPercent collision!)
         if (crown) {
-          const isCrownCentered = crown.classList.contains("-translate-x-1/2");
           tl.fromTo(
             crown,
-            { ...(isCrownCentered ? { xPercent: -50 } : {}), y: -48, scale: 0.62, opacity: 0 },
-            { ...(isCrownCentered ? { xPercent: -50 } : {}), y: 0, scale: 1, opacity: 1, duration: 0.62, ease: "back.out(1.75)" },
+            { y: -48, scale: 0.62, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.62, ease: "back.out(1.75)" },
             0.0
           );
         }
@@ -432,12 +464,12 @@ export function ScrollExperience({
             .to(pennant, { rotation: 0, duration: 0.24, ease: "sine.out" }, 1.26);
         }
 
-        // 3. Bottom compass medallion spins & locks in place dead-center
+        // 3. Bottom compass medallion spins & locks in place dead-center (flex-centered wrapper!)
         if (medallion) {
           tl.fromTo(
             medallion,
-            { xPercent: -50, rotation: -180, scale: 0.25, opacity: 0 },
-            { xPercent: -50, rotation: 0, scale: 1, opacity: 1, duration: 0.72, ease: "back.out(1.6)" },
+            { rotation: -180, scale: 0.25, opacity: 0 },
+            { rotation: 0, scale: 1, opacity: 1, duration: 0.72, ease: "back.out(1.6)" },
             0.14
           );
         }
@@ -515,6 +547,16 @@ export function ScrollExperience({
             { clipPath: "inset(0% 50% 0% 50%)", scaleX: 0.88, opacity: 0 },
             { clipPath: "inset(0% 0% 0% 0%)", scaleX: 1, opacity: 1, duration: 0.58, ease: "power3.out", clearProps: "clipPath,willChange" },
             0.78
+          );
+        }
+
+        // 5b. Doomsday-style ticking countdown plaques snap in crisp sequence
+        if (countdownBadges?.length) {
+          tl.fromTo(
+            countdownBadges,
+            { y: 12, scale: 0.9, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.42, stagger: 0.06, ease: "back.out(1.45)" },
+            0.92
           );
         }
 
@@ -747,6 +789,7 @@ export function ScrollExperience({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    unlockSharedAudio();
     if (soundEnabled) playSealTap();
 
     try {
@@ -1009,7 +1052,8 @@ export function ScrollExperience({
   const advanceStory = useCallback(() => {
     if (stage !== "invitation" || wheelLockRef.current || glimpseState !== "idle") return;
     if (storyStep === 0) {
-      if (soundEnabled) playSealTap();
+      unlockSharedAudio();
+    if (soundEnabled) playSealTap();
       transitionToStoryStep(1, "down");
     } else if (storyStep === 1) {
       if (soundEnabled) playScrollOpenChime();
@@ -1081,6 +1125,7 @@ export function ScrollExperience({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    unlockSharedAudio();
     if (soundEnabled) playSealTap();
     const preloadPromise = preloadGlimpseAssets();
 
@@ -1112,7 +1157,7 @@ export function ScrollExperience({
       const closedAt = performance.now();
 
       preloadPromise.then(() => {
-        const waitMs = Math.max(0, 260 - (performance.now() - closedAt));
+        const waitMs = Math.max(0, 120 - (performance.now() - closedAt));
         window.setTimeout(() => {
           if (soundEnabled) playScrollOpenChime();
           setGlimpseState("open");
@@ -1128,9 +1173,11 @@ export function ScrollExperience({
               if (!gContent || !gSheet || !gRollerA || !gRollerB) return;
 
               gsap.set(gContent, { opacity: 0 });
+              gSheet.style.willChange = "clip-path";
               const openTl = gsap.timeline({
                 onComplete: () => {
                   gSheet.style.clipPath = "none";
+                  gSheet.style.willChange = "auto";
                   gRollerA.style.transform = "translate3d(0px, 0px, 0px)";
                   gRollerB.style.transform = "translate3d(0px, 0px, 0px)";
                 },
@@ -1212,18 +1259,18 @@ export function ScrollExperience({
                 applyOpen(0);
                 const proxy = { p: 0 };
                 openTl
-                  .to(gContent, { opacity: 1, duration: 0.28, ease: "power2.out" }, 0)
+                  .to(gContent, { opacity: 1, duration: 0.24, ease: "power2.out" }, 0)
                   .to(
                     proxy,
                     {
                       p: 1,
-                      duration: 0.94,
-                      ease: "power3.inOut",
+                      duration: 0.78,
+                      ease: "power3.out",
                       onUpdate: () => applyOpen(proxy.p),
                     },
-                    0.08
+                    0.04
                   );
-                addGlimpseStagger(openTl, 0.34);
+                addGlimpseStagger(openTl, 0.24);
               } else {
                 const halfH = Math.max(gSheet.offsetHeight / 2, 160);
                 const applyOpenMobile = (p: number) => {
@@ -1303,6 +1350,7 @@ export function ScrollExperience({
   // Reverse choreography: roll Glimpse scroll SHUT -> unroll Coming Soon scroll back OPEN!
   const handleCloseGlimpse = useCallback(() => {
     if (glimpseState !== "open") return;
+    unlockSharedAudio();
     if (soundEnabled) playSealTap();
 
     const prefersReduced =
@@ -1551,12 +1599,19 @@ export function ScrollExperience({
           </div>
         )}
 
-        {/* Editorial Royal Loading Curtain — tracks real decode progress, then dissolves straight into the falling scroll! */}
-        {stage === "sealed" && !preloaderDone && (
-          <RoyalPreloader
-            progress={loadProgress}
-            ready={assetsReady}
-            onComplete={() => setPreloaderDone(true)}
+        {/* Dark veil for the single hydration frame before sessionStorage decides intro vs scroll */}
+        {stage === "sealed" && !introResolved && (
+          <div aria-hidden="true" className="fixed inset-0 z-[70] bg-[#160304]" />
+        )}
+
+        {/* Cinematic Movie-Theatre Intro (once per session, replaces loading screen, hands off seamlessly to sealed scroll!) */}
+        {stage === "sealed" && introResolved && showIntro && (
+          <CinematicIntro
+            onRevealBehind={() => setPreloaderDone(true)}
+            onComplete={() => {
+              setPreloaderDone(true);
+              setShowIntro(false);
+            }}
           />
         )}
 
@@ -1581,7 +1636,7 @@ export function ScrollExperience({
                   <img
                     src="/assets/scroll-closed.jpg"
                     alt="Rolled parchment invitation scroll tied with a golden cord"
-                    className="w-full h-full object-contain select-none pointer-events-none brightness-[1.09] contrast-[1.07] saturate-[1.08]"
+                    className="w-full h-full object-contain select-none pointer-events-none brightness-[1.15] contrast-[1.1] saturate-[1.16]"
                     style={{
                       maskImage:
                         "radial-gradient(ellipse 66% 64% at 50% 50%, black 40%, transparent 80%)",
@@ -1690,59 +1745,66 @@ export function ScrollExperience({
 
         {/* ================= STATES 2 & 3: SCALLOPED ROYAL TEMPLE-ARCH DESKTOP SCROLL (>= 768px) ================= */}
         {isUnrollingOrLater && isDesktop && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center px-4 pt-14 pb-20 sm:px-6 lg:px-10">
+          <div className="absolute inset-0 z-20 flex items-center justify-center px-4 pt-[46px] pb-[82px] sm:px-6 lg:px-10">
             <div
               ref={desktopUnrollRef}
               style={{ opacity: stage === "unrolling" ? 0 : 1 }}
-              className="relative flex items-stretch justify-center w-full max-w-[1220px] h-[min(74dvh,610px)] md:h-[min(70dvh,555px)] lg:h-[min(75dvh,610px)]"
+              className="relative flex items-stretch justify-center w-full max-w-[1220px] h-[min(76dvh,645px)] md:h-[min(74dvh,595px)] lg:h-[min(77dvh,660px)]"
             >
-              {/* Thick carved Left vertical pole */}
+              {/* Thick carved Left vertical pole tucked flush against scalloped arch */}
               <div
                 ref={leftRollerRef}
                 aria-hidden="true"
-                className="relative z-40 -mr-[14px] shrink-0 h-[106%] self-center will-change-transform"
-                style={{ filter: "saturate(1.18) brightness(1.02)" }}
+                className="relative z-40 -mr-[18px] shrink-0 h-[104%] self-center will-change-transform"
               >
                 <ScrollRoller position="left" orientation="vertical" />
               </div>
 
-              {/* Scalloped arch container (outer holds border, crown crest & medallion; inner clips paper!) */}
+              {/* Static golden ambient aura behind scroll (NEVER on the clipPath-animated ref!) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-6 -inset-y-4 rounded-[36px] bg-[radial-gradient(ellipse_at_center,rgba(244,184,88,0.22)_0%,transparent_72%)]"
+              />
+
+              {/* Scalloped arch container (zero filter on clipPath-animated layer -> silky 60fps unroll/close!) */}
               <div
                 ref={desktopSheetRef}
-                style={{ clipPath: stage === "unrolling" ? "inset(0px 50% 0px 50%)" : "none" }}
+                style={{
+                  clipPath: stage === "unrolling" ? "inset(0px 50% 0px 50%)" : "none",
+                }}
                 className="relative z-20 flex-1 overflow-visible"
               >
-                {/* Inner clipped warm honey-parchment painting matching exact scalloped arch geometry */}
+                {/* Inner clipped radiant sunlit honey-parchment painting matching exact scalloped arch geometry */}
                 <div
-                  className="relative w-full h-full overflow-hidden bg-[#F7E5C4]"
+                  className="relative w-full h-full overflow-hidden bg-[#FCEBC8]"
                   style={{
                     clipPath: "url(#royalArchClip)",
                     WebkitClipPath: "url(#royalArchClip)",
                   }}
                 >
-                  {/* Seamless warm sunlit honey-parchment ceiling filling upper arch cupola behind crest */}
+                  {/* Seamless radiant sunlit honey-gold ceiling filling upper arch cupola behind crest */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[16%] bg-[linear-gradient(180deg,#F1D2A0_0%,#F6DFBA_100%)]"
+                    className="absolute inset-x-0 top-0 h-[16%] bg-[linear-gradient(180deg,#F5CF8B_0%,#FCE8BC_100%)]"
                   />
 
-                  {/* New bespoke warm-toned coastal artwork with corner lotus spandrels & full-width curling teal waves */}
+                  {/* Vivid warm-toned coastal artwork filling the entire arch cleanly (zero blank flat ceiling strip!) */}
                   <img
                     src={csBgFallback ? "/assets/hero-backdrop.jpg" : "/assets/coming-soon-backdrop.jpg"}
                     alt=""
                     aria-hidden="true"
                     onError={() => setCsBgFallback(true)}
-                    className="absolute inset-x-0 top-[9.2%] bottom-0 w-full h-[90.8%] object-cover object-bottom select-none pointer-events-none"
-                    style={{ filter: "saturate(1.12) contrast(1.05) brightness(0.97) sepia(0.06)" }}
+                    className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none"
+                    style={{ filter: "saturate(1.24) contrast(1.07) brightness(1.06)" }}
                   />
 
-                  {/* Whisper-soft honey lift only (keeps rich sunlit reference tone instead of chalky white!) */}
+                  {/* Crisp soft sunlit highlight (zero muddy/chalky washout!) */}
                   <div
                     aria-hidden="true"
                     className={`absolute inset-0 transition-opacity duration-500 ${
                       storyStep < 2
-                        ? "bg-[radial-gradient(ellipse_62%_95%_at_50%_46%,rgba(248,228,192,0.82)_0%,rgba(245,220,178,0.58)_58%,rgba(245,220,178,0.16)_100%)]"
-                        : "bg-[radial-gradient(ellipse_44%_62%_at_50%_38%,rgba(249,231,196,0.22)_0%,transparent_80%)]"
+                        ? "bg-[radial-gradient(ellipse_62%_95%_at_50%_46%,rgba(255,239,204,0.72)_0%,rgba(250,224,174,0.44)_58%,rgba(245,216,162,0.1)_100%)]"
+                        : "bg-[radial-gradient(ellipse_48%_60%_at_50%_38%,rgba(255,244,216,0.2)_0%,transparent_76%)]"
                     }`}
                   />
 
@@ -1771,7 +1833,7 @@ export function ScrollExperience({
                   {stage === "invitation" && storyStep === 2 && (
                     <div
                       ref={inviteContentRef}
-                      className="relative z-20 h-full w-full flex flex-col items-center justify-center text-center px-6 pt-16 pb-12 md:px-8 md:pt-[70px] lg:px-10 lg:pt-[78px] lg:pb-16"
+                      className="relative z-20 h-full w-full flex flex-col items-center justify-center text-center px-6 pt-[48px] pb-[28px] md:px-8 md:pt-[50px] md:pb-[30px] lg:px-10 lg:pt-[54px] lg:pb-[32px]"
                     >
                       <InvitationContent
                         guestName={guestName}
@@ -1789,31 +1851,33 @@ export function ScrollExperience({
                 {/* Hanging swallowtail maroon ribbon pennant with gold </> laurel wreath */}
                 {storyStep === 2 && <RoyalCodePennantRight />}
 
-                {/* Protruding top-center circular Hackothsava crest crown medallion — lifted cleanly ABOVE kicker text! */}
+                {/* Protruding top-center circular Hackothsava crest crown medallion (flex-centered!) */}
                 {storyStep === 2 && (
-                  <div
-                    data-reveal="crown"
-                    className="pointer-events-none absolute -top-11 md:-top-12 lg:-top-14 left-1/2 -translate-x-1/2 z-30 will-change-transform"
-                  >
-                    <span
-                      aria-hidden="true"
-                      data-reveal="crown-glow"
-                      className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,222,148,0.85)_0%,rgba(232,172,96,0.35)_52%,transparent_76%)] opacity-0"
-                    />
-                    <div className="relative h-[86px] w-[86px] md:h-[94px] md:w-[94px] lg:h-[108px] lg:w-[108px] rounded-full overflow-hidden ring-[3.5px] ring-[#EFC072] border-[3px] border-[#520607] bg-[#F7EAD2] shadow-[0_12px_26px_rgba(20,3,3,0.62)]">
-                      {!logoFallback ? (
-                        <img
-                          src="/assets/logo.jpg"
-                          alt="Hackothsava 2027 crest logo"
-                          onError={() => setLogoFallback(true)}
-                          className="w-full h-full object-cover scale-[1.08]"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-[#5C0607] text-[#FBEDD6] font-crest font-bold text-xs">
-                          <span>HACK</span>
-                          <span className="text-[#DEA975]">2027</span>
-                        </div>
-                      )}
+                  <div className="pointer-events-none absolute inset-x-0 -top-[42px] md:-top-[44px] lg:-top-[48px] z-30 flex justify-center">
+                    <div
+                      data-reveal="crown"
+                      className="relative will-change-transform"
+                    >
+                      <span
+                        aria-hidden="true"
+                        data-reveal="crown-glow"
+                        className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,222,148,0.85)_0%,rgba(232,172,96,0.35)_52%,transparent_76%)] opacity-0"
+                      />
+                      <div className="relative h-[80px] w-[80px] md:h-[86px] md:w-[86px] lg:h-[94px] lg:w-[94px] rounded-full overflow-hidden ring-[3.5px] ring-[#EFC072] border-[3px] border-[#520607] bg-[#F7EAD2] shadow-[0_12px_26px_rgba(20,3,3,0.62)]">
+                        {!logoFallback ? (
+                          <img
+                            src="/assets/logo.jpg"
+                            alt="Hackothsava 2027 crest logo"
+                            onError={() => setLogoFallback(true)}
+                            className="w-full h-full object-cover scale-[1.08]"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-[#5C0607] text-[#FBEDD6] font-crest font-bold text-xs">
+                            <span>HACK</span>
+                            <span className="text-[#DEA975]">2027</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1821,19 +1885,34 @@ export function ScrollExperience({
                 {/* Bottom-center sculpted antique-gold 8-point compass rosette medallion */}
                 <RoyalCompassMedallion />
 
-                {/* Highlighted gold Notify Me CTA + Glimpse scroll button + quiet Share link tucked cleanly below the scroll */}
+                {/* Action bar dropped cleanly BELOW the compass medallion (zero touching!) */}
                 {storyStep === 2 && (
                   <div
                     data-reveal="actions"
-                    className="absolute -bottom-[54px] lg:-bottom-[58px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 lg:gap-3 whitespace-nowrap"
+                    className="absolute -bottom-[62px] lg:-bottom-[68px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 lg:gap-3 whitespace-nowrap"
                   >
+                    {!comingSoonOnly && (
+                      <button
+                        type="button"
+                        onClick={handleEnterSite}
+                        disabled={glimpseState !== "idle"}
+                        className="btn-notify-gold inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs lg:text-sm font-extrabold tracking-wide cursor-pointer disabled:opacity-60"
+                      >
+                        <span>Enter Hackothsava</span>
+                        <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={onOpenNotify}
-                      className="btn-notify-gold inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs lg:text-sm font-extrabold tracking-wide cursor-pointer"
+                      className={
+                        comingSoonOnly
+                          ? "btn-notify-gold inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs lg:text-sm font-extrabold tracking-wide cursor-pointer"
+                          : "inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/95 sm:bg-[#4C0B0A]/85 px-4 py-2 text-xs lg:text-sm font-bold text-[#FFE8BC] sm:backdrop-blur-sm shadow-[0_4px_14px_rgba(12,2,2,0.45)] hover:border-[#FFE7AD] hover:bg-[#6D1311] hover:text-white transition-colors cursor-pointer"
+                      }
                     >
                       <Bell className="w-4 h-4" strokeWidth={2.4} />
-                      <span>Notify Me for Updates</span>
+                      <span>{comingSoonOnly ? "Notify Me for Updates" : "Notify Me"}</span>
                     </button>
                     <button
                       type="button"
@@ -1856,12 +1935,11 @@ export function ScrollExperience({
                 )}
               </div>
 
-              {/* Thick carved Right vertical pole */}
+              {/* Thick carved Right vertical pole tucked flush against scalloped arch */}
               <div
                 ref={rightRollerRef}
                 aria-hidden="true"
-                className="relative z-40 -ml-[14px] shrink-0 h-[106%] self-center will-change-transform"
-                style={{ filter: "saturate(1.18) brightness(1.02)" }}
+                className="relative z-40 -ml-[18px] shrink-0 h-[104%] self-center will-change-transform"
               >
                 <ScrollRoller position="right" orientation="vertical" />
               </div>
@@ -1888,20 +1966,20 @@ export function ScrollExperience({
               <div
                 ref={mobileSheetRef}
                 style={{ clipPath: stage === "unrolling" ? "inset(50% 0px 50% 0px)" : "none" }}
-                className="relative z-20 w-full min-h-[min(54dvh,460px)] max-h-[calc(100dvh-155px)] rounded-[2px] overflow-x-hidden overflow-y-auto overscroll-contain shadow-parchment border-x-2 border-[#B8834B]/70 bg-[#F7E5C4] flex flex-col"
+                className="relative z-20 w-full min-h-[min(54dvh,460px)] max-h-[calc(100dvh-155px)] rounded-[2px] overflow-x-hidden overflow-y-auto overscroll-contain shadow-[0_0_32px_rgba(244,184,88,0.22),0_20px_48px_rgba(12,2,2,0.72)] border-x-2 border-[#D99B52]/85 bg-[#FCEAC6] flex flex-col"
               >
                 <img
                   src="/assets/invitation-parchment.jpg"
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none brightness-[1.08] saturate-[1.22] contrast-[1.06]"
                 />
                 <div
                   aria-hidden="true"
                   className={`absolute inset-0 transition-opacity duration-500 ${
                     storyStep < 2
-                      ? "bg-[radial-gradient(ellipse_92%_74%_at_50%_40%,rgba(249,235,208,0.88)_0%,rgba(246,227,194,0.52)_75%,transparent_100%)]"
-                      : "bg-[radial-gradient(ellipse_88%_68%_at_50%_38%,rgba(250,234,202,0.72)_0%,rgba(247,228,194,0.22)_74%,transparent_100%)]"
+                      ? "bg-[radial-gradient(ellipse_92%_74%_at_50%_40%,rgba(255,238,202,0.68)_0%,rgba(250,224,174,0.34)_75%,transparent_100%)]"
+                      : "bg-[radial-gradient(ellipse_88%_68%_at_50%_38%,rgba(255,240,206,0.4)_0%,rgba(250,224,174,0.12)_74%,transparent_100%)]"
                   }`}
                 />
 
@@ -1948,16 +2026,31 @@ export function ScrollExperience({
               </div>
             </div>
 
-            {/* Mobile highlighted gold Notify Me + Glimpse + Share bar cleanly below bottom scroll roller */}
+            {/* Mobile action bar cleanly below bottom scroll roller */}
             {stage === "invitation" && storyStep === 2 && (
               <div
                 data-reveal="actions"
-                className="relative z-30 mt-3 flex items-center justify-center gap-2 px-1"
+                className="relative z-30 mt-3 flex flex-wrap items-center justify-center gap-2 px-1"
               >
+                {!comingSoonOnly && (
+                  <button
+                    type="button"
+                    onClick={handleEnterSite}
+                    disabled={glimpseState !== "idle"}
+                    className="btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] xs:text-xs font-extrabold tracking-wide cursor-pointer whitespace-nowrap disabled:opacity-60"
+                  >
+                    <span>Enter Site</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onOpenNotify}
-                  className="btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-3.5 xs:px-4 py-2 text-[11px] xs:text-xs font-extrabold tracking-wide cursor-pointer whitespace-nowrap"
+                  className={
+                    comingSoonOnly
+                      ? "btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-3.5 xs:px-4 py-2 text-[11px] xs:text-xs font-extrabold tracking-wide cursor-pointer whitespace-nowrap"
+                      : "inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/95 sm:bg-[#4C0B0A]/90 px-3 xs:px-3.5 py-2 text-[11px] xs:text-xs font-bold text-[#FFE8BC] sm:backdrop-blur-sm shadow-[0_4px_12px_rgba(12,2,2,0.45)] cursor-pointer whitespace-nowrap"
+                  }
                 >
                   <Bell className="w-3.5 h-3.5" strokeWidth={2.4} />
                   <span>Notify Me</span>
@@ -2271,8 +2364,8 @@ function InvitationContent({
       </div>
 
       {/* Monumental HACKOTHSAVA 2027 display lockup with side swashes */}
-      <div className="mt-0.5">
-        <div className="flex items-center justify-center gap-2 lg:gap-3 overflow-visible px-2 py-0.5 sm:-my-1.5">
+      <div className="mt-0">
+        <div className="flex items-center justify-center gap-2 lg:gap-3 overflow-visible px-2 py-0 sm:-my-1">
           {wide && (
             <div data-reveal="flourish-l" className="hidden lg:block will-change-transform opacity-85">
               <GoldFlourish className="w-16 h-4" />
@@ -2280,8 +2373,8 @@ function InvitationContent({
           )}
           <h1
             data-reveal="title"
-            className={`font-display leading-[1.24] sm:leading-[1.16] tracking-[0.015em] px-1.5 py-0.5 text-[#550809] will-change-transform ${
-              wide ? "text-[2.5rem] md:text-[2.85rem] lg:text-[4.35rem]" : "text-[1.92rem] xs:text-[2.2rem]"
+            className={`font-display leading-[1.15] sm:leading-[1.08] tracking-[0.015em] px-1.5 text-[#550809] will-change-transform ${
+              wide ? "text-[2.45rem] md:text-[2.75rem] lg:text-[3.95rem]" : "text-[1.92rem] xs:text-[2.2rem]"
             }`}
             style={{
               textShadow: "0 1px 0 #F4CE86, 0 2px 0 #B67432, 0 4px 10px rgba(72, 18, 6, 0.25)",
@@ -2298,14 +2391,14 @@ function InvitationContent({
             </div>
           )}
         </div>
-        <div className="mt-0 sm:-mt-1.5 flex items-center justify-center gap-2 lg:gap-3 overflow-visible">
+        <div className="-mt-0.5 sm:-mt-1 flex items-center justify-center gap-2 lg:gap-3 overflow-visible">
           <div data-reveal="flourish-l" className="will-change-transform">
-            <GoldFlourish className={wide ? "w-16 lg:w-28 h-5" : "w-10 h-4"} />
+            <GoldFlourish className={wide ? "w-16 lg:w-28 h-4" : "w-10 h-4"} />
           </div>
           <span
             data-reveal="year"
-            className={`font-display leading-[1.2] px-1 text-[#550809] will-change-transform ${
-              wide ? "text-[2.05rem] md:text-[2.3rem] lg:text-[3.4rem]" : "text-[1.72rem] xs:text-[1.95rem]"
+            className={`font-display leading-[1.1] px-1 text-[#550809] will-change-transform ${
+              wide ? "text-[1.98rem] md:text-[2.2rem] lg:text-[2.95rem]" : "text-[1.72rem] xs:text-[1.95rem]"
             }`}
             style={{
               textShadow: "0 1px 0 #F4CE86, 0 2px 0 #B67432, 0 4px 10px rgba(72, 18, 6, 0.25)",
@@ -2314,7 +2407,7 @@ function InvitationContent({
             2027
           </span>
           <div data-reveal="flourish-r" className="will-change-transform">
-            <GoldFlourish flip className={wide ? "w-16 lg:w-28 h-5" : "w-10 h-4"} />
+            <GoldFlourish flip className={wide ? "w-16 lg:w-28 h-4" : "w-10 h-4"} />
           </div>
         </div>
       </div>
@@ -2322,32 +2415,37 @@ function InvitationContent({
       {/* Italic tagline: Build • Solve • Innovate for Real Impact */}
       <p
         data-reveal="tagline"
-        className={`font-crest italic font-bold leading-[1.45] px-1 text-[#3D140E] ${
-          wide ? "mt-1 text-base lg:text-[1.28rem]" : "mt-1 text-xs xs:text-[13px]"
+        className={`font-crest italic font-bold leading-[1.28] px-1 text-[#3D140E] ${
+          wide ? "mt-0.5 text-[15.5px] lg:text-[1.2rem]" : "mt-1 text-xs xs:text-[13px]"
         }`}
       >
         {EVENT_CONFIG.tagline}
       </p>
 
       {/* LARGE sculpted maroon & gold COMING SOON heraldic plaque */}
-      <div className={wide ? "mt-3.5 lg:mt-4" : "mt-2.5"}>
+      <div className={wide ? "mt-2 lg:mt-2.5" : "mt-2"}>
         <ComingSoonBanner compact={!wide} />
       </div>
 
+      {/* Live Doomsday-style numeric countdown timer (no dates shown, tick-tick-tick audio!) */}
+      <div className={wide ? "mt-2 lg:mt-2.5" : "mt-2.5"}>
+        <CountdownTimer variant="royal" compact={!wide} enableTickSound />
+      </div>
+
       {/* Clean Coming Soon announcement headline & warm subtitle */}
-      <div className={`flex flex-col items-center ${wide ? "mt-2.5 lg:mt-4" : "mt-2"}`}>
+      <div className={`flex flex-col items-center ${wide ? "mt-2 lg:mt-2.5" : "mt-2"}`}>
         <p
           data-reveal="announce"
-          className={`font-extrabold text-[#36100B] leading-snug text-balance ${
-            wide ? "text-sm md:text-[0.95rem] lg:text-[1.25rem]" : "text-xs xs:text-[13px] max-w-[270px]"
+          className={`font-extrabold text-[#36100B] leading-tight text-balance ${
+            wide ? "text-[13px] md:text-[0.9rem] lg:text-[1.1rem]" : "text-xs xs:text-[13px] max-w-[270px]"
           }`}
         >
           The official website for Hackothsava 2027 is on its way!
         </p>
         <p
           data-reveal="subtitle"
-          className={`font-semibold text-[#5B3222] leading-relaxed ${
-            wide ? "mt-0.5 text-xs md:text-[0.82rem] lg:text-[0.98rem]" : "mt-0.5 text-[11px]"
+          className={`font-semibold text-[#5B3222] leading-snug ${
+            wide ? "mt-0.5 text-[11.5px] md:text-[0.8rem] lg:text-[0.92rem]" : "mt-0.5 text-[10.5px]"
           }`}
         >
           Stay tuned for updates, registration, challenges, and more.
@@ -2355,7 +2453,7 @@ function InvitationContent({
       </div>
 
       {/* 4 warm frosted parchment feature preview tiles matching reference exactly */}
-      <div className={`w-full flex justify-center ${wide ? "mt-4 lg:mt-5" : "mt-3"}`}>
+      <div className={`w-full flex justify-center ${wide ? "mt-2.5 lg:mt-3" : "mt-2.5"}`}>
         <ComingSoonFeatureTiles compact={!wide} />
       </div>
     </>

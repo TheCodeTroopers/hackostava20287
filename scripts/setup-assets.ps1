@@ -1,4 +1,4 @@
-# Copies all 10 generated Hackothsava 2027 artworks into public/assets/
+# Copies all 21 generated Hackothsava 2027 artworks into public/assets/
 # Run from d:\Hackothsava in PowerShell:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\setup-assets.ps1
 
@@ -26,6 +26,10 @@ $assetMap = @{
   "coastal_karnataka_sunset_bg_1798478447116.jpg"   = "glimpse-backdrop.jpg"
   "coastal_karnataka_temple_etching_1798479184137.jpg" = "glimpse-temple-sketch.jpg"
   "coastal_lighthouse_etching_1798479230034.jpg"       = "glimpse-lighthouse-sketch.jpg"
+  "vintage_cinema_projector_1798721089152.jpg"         = "intro-projector.jpg"
+  "vintage_35mm_cinema_texture_plate_1798722075400.jpg" = "intro-film-screen.jpg"
+  "royal_indian_theatre_bg_1798724368339.jpg"           = "intro-cinema-hall.jpg"
+  "hackothsava_auditorium_backdrop_1798721121129.jpg"  = "intro-theatre-seats.jpg"
 }
 
 $copied = 0
