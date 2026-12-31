@@ -7,46 +7,68 @@ export interface GlimpsePhoto {
 }
 
 /**
- * Single source of truth for the 5 past-edition photos shown inside the
- * curved wavy film strip. Uses reliable Unsplash CDN photos for preview —
- * replace any URL here with real Hackotsava photos (e.g. "/assets/glimpse-1.jpg")
- * whenever you're ready!
+ * Single source of truth for the real Hackotsava 2025 event photos shown inside
+ * both the opening Cinematic Theatre Intro (first 5 items, ending on Winners!)
+ * and the curved wavy Glimpse film strip / mobile carousel.
+ * All paths use exact case-sensitive filenames and %20 URL-encoding so every image
+ * loads reliably on localhost, Vercel, and Linux hosting (Hostinger).
  */
 export const GLIMPSE_PHOTOS: GlimpsePhoto[] = [
   {
-    id: "auditorium",
-    src: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
-    alt: "Auditorium filled with students facing a big stage screen",
-    caption: "Grand Opening Auditorium",
-    fallbackLabel: "Main Auditorium",
+    id: "coding-sprint",
+    src: "/assets/image/IMG_1086.JPG",
+    alt: "Hackotsava participants coding side-by-side on laptops during the sprint",
+    caption: "Hackathon Coding Sprint",
+    fallbackLabel: "Coding Sprint",
   },
   {
-    id: "students-laptop",
-    src: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
-    alt: "Students collaborating closely around a laptop",
-    caption: "Late-Night Brainstorming",
-    fallbackLabel: "Team Collaboration",
+    id: "team-brainstorm",
+    src: "/assets/image/IMG_1079.JPG",
+    alt: "Students brainstorming and discussing their project ideas together",
+    caption: "Team Brainstorming",
+    fallbackLabel: "Team Brainstorming",
   },
   {
-    id: "hackathon-hall",
-    src: "https://images.unsplash.com/photo-1504384764586-bb4cdc1707b0?auto=format&fit=crop&w=800&q=80",
-    alt: "Participants coding together in a bustling hackathon hall",
-    caption: "National Coding Sprint",
+    id: "mentor-review",
+    src: "/assets/image/IMG_1084.JPG",
+    alt: "Faculty and mentors reviewing a participant team's progress",
+    caption: "Mentorship & Jury Reviews",
+    fallbackLabel: "Mentorship",
+  },
+  {
+    id: "coding-hall",
+    src: "/assets/image/IMG_1085.JPG",
+    alt: "Packed hackathon computer lab with builders focused on their screens",
+    caption: "National Coding Hall",
     fallbackLabel: "Coding Hall",
   },
   {
-    id: "speaker-mic",
-    src: "https://images.unsplash.com/photo-1679579664878-2c025e3f87b0?auto=format&fit=crop&w=800&q=80",
-    alt: "Woman speaker presenting with a microphone on stage",
-    caption: "Live Pitch & Demos",
-    fallbackLabel: "Stage Presentation",
+    id: "winners-trophy",
+    src: "/assets/image/WhatsApp%20Image%202026-12-31%20at%2021.30.28.jpeg",
+    alt: "Hackotsava 2025 winning team lifting the trophy and prize cheque on stage",
+    caption: "Hackotsava 2025 Winners",
+    fallbackLabel: "Winners Trophy",
   },
   {
-    id: "winning-team",
-    src: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80",
-    alt: "Smiling college student team celebrating together",
+    id: "smvitm-guests",
+    src: "/assets/image/DSC00818.JPG",
+    alt: "SMVITM leadership and guests standing before the college emblem",
+    caption: "SMVITM Leadership & Guests",
+    fallbackLabel: "SMVITM Guests",
+  },
+  {
+    id: "consolation-team-1",
+    src: "/assets/image/WhatsApp%20Image%202026-12-31%20at%2021.31.04.jpeg",
+    alt: "Hackotsava 2025 consolation prize winning team receiving their cheque on stage",
+    caption: "Finalist Prize Winners",
+    fallbackLabel: "Finalist Awards",
+  },
+  {
+    id: "consolation-team-2",
+    src: "/assets/image/WhatsApp%20Image%202026-12-31%20at%2021.32.11.jpeg",
+    alt: "Hackotsava 2025 team celebrating with certificates and prize cheque",
     caption: "Champions & Memories",
-    fallbackLabel: "Trophy Celebration",
+    fallbackLabel: "Awards Ceremony",
   },
 ];
 

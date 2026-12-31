@@ -165,7 +165,9 @@ export function ComingSoonBanner({ compact = false }: { compact?: boolean }) {
     <div
       data-reveal="banner"
       className={`relative inline-flex items-center justify-center will-change-transform ${
-        compact ? "px-6 xs:px-8 py-3" : "px-11 lg:px-[4.1rem] py-2.5 lg:py-[0.78rem]"
+        compact
+          ? "px-5 xs:px-7 py-2.5 xs:py-3"
+          : "px-9 lg:px-[clamp(2.8rem,4.2vw,4.1rem)] py-2 lg:py-[clamp(0.45rem,1.05dvh,0.78rem)]"
       }`}
     >
       {/* Subtle animated metallic gold sheen clipped strictly to the sculpted plaque silhouette */}
@@ -219,13 +221,13 @@ export function ComingSoonBanner({ compact = false }: { compact?: boolean }) {
         <polygon points="230,82 236,87 230,92 224,87" fill="#FFE8AD" />
       </svg>
 
-      <div className={`relative z-10 flex items-center ${compact ? "gap-2.5 xs:gap-3.5" : "gap-3.5 sm:gap-5"}`}>
+      <div className={`relative z-10 flex items-center ${compact ? "gap-2 xs:gap-3" : "gap-3 lg:gap-5"}`}>
         <LotusStar large={!compact} />
         <span
           className={`font-crest font-bold uppercase text-[#FFF3D8] whitespace-nowrap drop-shadow-[0_2px_4px_rgba(20,2,2,0.82)] ${
             compact
-              ? "text-[1rem] xs:text-[1.125rem] tracking-[0.15em] xs:tracking-[0.18em] leading-[1.28]"
-              : "text-[1.6rem] lg:text-[2.15rem] tracking-[0.2em] leading-[1.18]"
+              ? "text-[0.88rem] xs:text-[1.08rem] tracking-[0.13em] xs:tracking-[0.18em] leading-[1.28]"
+              : "text-[clamp(1.24rem,min(2.1vw,3.1dvh),2.15rem)] tracking-[0.18em] lg:tracking-[0.2em] leading-[1.18]"
           }`}
         >
           COMING SOON
@@ -240,7 +242,7 @@ function LotusStar({ large = false }: { large?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={`${large ? "w-6 h-6" : "w-4 h-4"} text-[#F2C379] shrink-0`}
+      className={`${large ? "w-[clamp(16px,2.4dvh,24px)] h-[clamp(16px,2.4dvh,24px)]" : "w-3.5 h-3.5 xs:w-4 xs:h-4"} text-[#F2C379] shrink-0`}
       fill="none"
       aria-hidden="true"
     >
@@ -274,24 +276,30 @@ export function ComingSoonFeatureTiles({ compact = false }: { compact?: boolean 
     <div
       style={{ perspective: "900px" }}
       className={`grid grid-cols-2 sm:grid-cols-4 items-stretch w-full ${
-        compact ? "gap-2 max-w-[300px]" : "gap-2.5 lg:gap-3.5 max-w-[535px] lg:max-w-[590px]"
+        compact
+          ? "gap-1.5 xs:gap-2 max-w-[296px]"
+          : "gap-2 lg:gap-3.5 max-w-[clamp(440px,46vw,590px)]"
       }`}
     >
       {FEATURE_TILES.map(({ Icon, line1, line2 }) => (
         <div
           key={line1}
           data-reveal="feature-tile"
-          className={`flex h-full flex-col items-center justify-center text-center rounded-[14px] border border-[#BA8142]/75 bg-[#F8E5C1]/85 sm:bg-[#F8E5C1]/80 sm:backdrop-blur-[1px] shadow-[0_4px_12px_-6px_rgba(64,26,10,0.22),inset_0_1px_0_rgba(255,246,222,0.7)] transition-transform duration-300 hover:-translate-y-1 ${
-            compact ? "px-2 py-2.5" : "px-3 py-2 lg:py-2.5"
+          className={`flex h-full flex-col items-center justify-center text-center rounded-[13px] lg:rounded-[14px] border border-[#BA8142]/75 bg-[#F8E5C1]/85 sm:bg-[#F8E5C1]/80 sm:backdrop-blur-[1px] shadow-[0_4px_12px_-6px_rgba(64,26,10,0.22),inset_0_1px_0_rgba(255,246,222,0.7)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 ${
+            compact
+              ? "px-1.5 xs:px-2 py-2 xs:py-2.5"
+              : "px-2.5 lg:px-3 py-[clamp(0.36rem,0.9dvh,0.625rem)]"
           }`}
         >
           <Icon
-            className={`text-[#60090A] ${compact ? "w-5 h-5" : "w-5 h-5 lg:w-6 lg:h-6"}`}
+            className={`text-[#60090A] ${
+              compact ? "w-4 h-4 xs:w-5 xs:h-5" : "w-[clamp(17px,2.6dvh,24px)] h-[clamp(17px,2.6dvh,24px)]"
+            }`}
             strokeWidth={2.35}
           />
           <p
             className={`mt-1 font-extrabold leading-[1.24] text-[#3B110B] ${
-              compact ? "text-[10.5px]" : "text-[11px] lg:text-[12px]"
+              compact ? "text-[10px] xs:text-[10.5px]" : "text-[clamp(10px,1.45dvh,12px)]"
             }`}
           >
             <span className="block">{line1}</span>
@@ -306,12 +314,12 @@ export function ComingSoonFeatureTiles({ compact = false }: { compact?: boolean 
 /** Sculpted 3D antique-gold 8-point compass rosette anchoring dead bottom-center apex */
 export function RoyalCompassMedallion() {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[-16px] lg:bottom-[-22px] z-30 flex justify-center">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[-16px] lg:bottom-[clamp(-22px,-2.8dvh,-16px)] z-30 flex justify-center">
       <svg
         viewBox="0 0 64 64"
         aria-hidden="true"
         data-reveal="medallion"
-        className="w-12 h-12 lg:w-16 lg:h-16 drop-shadow-[0_8px_16px_rgba(18,3,3,0.75)] will-change-transform"
+        className="w-11 h-11 md:w-12 md:h-12 lg:w-[clamp(48px,7dvh,64px)] lg:h-[clamp(48px,7dvh,64px)] drop-shadow-[0_8px_16px_rgba(18,3,3,0.75)] will-change-transform"
         fill="none"
       >
         <defs>

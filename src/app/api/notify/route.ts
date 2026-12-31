@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 interface WaitlistEntry {
@@ -12,6 +12,9 @@ interface WaitlistEntry {
 const DATA_DIR = path.join(process.cwd(), "data");
 const WAITLIST_FILE = path.join(DATA_DIR, "waitlist.json");
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Serializes concurrent waitlist writes so simultaneous submissions never corrupt or drop entries
+let writeQueue: Promise<void> = Promise.resolve();
 
 export async function POST(req: NextRequest) {
   try {
@@ -54,34 +57,42 @@ export async function POST(req: NextRequest) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(entry),
+          signal: AbortSignal.timeout(4500),
         });
       } catch {
-        // Do not fail signup if optional webhook is unreachable
+        // Do not fail signup if optional webhook is slow or unreachable
       }
     }
 
-    // Persist locally in data/waitlist.json (gitignored). Gracefully skip on read-only serverless FS.
+    // Persist locally in data/waitlist.json atomically via serialized queue.
+    // Gracefully skip on read-only serverless FS.
     let duplicate = false;
-    try {
-      await mkdir(DATA_DIR, { recursive: true });
-      let list: WaitlistEntry[] = [];
+    const persistTask = writeQueue.then(async () => {
       try {
-        const raw = await readFile(WAITLIST_FILE, "utf8");
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) list = parsed;
-      } catch {
-        list = [];
-      }
+        await mkdir(DATA_DIR, { recursive: true });
+        let list: WaitlistEntry[] = [];
+        try {
+          const raw = await readFile(WAITLIST_FILE, "utf8");
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) list = parsed;
+        } catch {
+          list = [];
+        }
 
-      if (list.some((item) => item.email.toLowerCase() === email)) {
-        duplicate = true;
-      } else {
-        list.push(entry);
-        await writeFile(WAITLIST_FILE, JSON.stringify(list, null, 2), "utf8");
+        if (list.some((item) => item.email.toLowerCase() === email)) {
+          duplicate = true;
+        } else {
+          list.push(entry);
+          const tmpFile = `${WAITLIST_FILE}.${process.pid}.${Date.now()}.tmp`;
+          await writeFile(tmpFile, JSON.stringify(list, null, 2), "utf8");
+          await rename(tmpFile, WAITLIST_FILE);
+        }
+      } catch {
+        // Read-only filesystem (e.g. Vercel without webhook configured) — still confirm gracefully
       }
-    } catch {
-      // Read-only filesystem (e.g. Vercel without webhook configured) — still confirm gracefully
-    }
+    });
+    writeQueue = persistTask.catch(() => {});
+    await persistTask;
 
     return NextResponse.json({
       ok: true,

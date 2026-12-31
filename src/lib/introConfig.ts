@@ -80,19 +80,26 @@ export const INTRO_CONFIG = {
   ] as const,
 
   /**
-   * 5 intro photos loaded first from `/intro/photos/1.jpg`..`5.jpg`.
-   * Automatically falls back to the existing preloaded event photos if missing.
+   * 5 intro photos loaded directly from the real local Hackotsava 2025 photos
+   * in `GLIMPSE_PHOTOS` (indices 0..4, ending on the Winners trophy photo!).
+   * Zero Unsplash demo URLs and zero missing `/intro/photos/*.jpg` 404 requests.
    */
   photos: [0, 1, 2, 3, 4].map((i): IntroPhotoItem => {
-    const fallback = GLIMPSE_PHOTOS[i % GLIMPSE_PHOTOS.length];
+    const item = GLIMPSE_PHOTOS[i % GLIMPSE_PHOTOS.length];
     return {
       id: `intro-photo-${i + 1}`,
-      src: `/intro/photos/${i + 1}.jpg`,
-      fallbackSrc: fallback.src,
-      alt: fallback.alt,
-      caption: fallback.caption,
+      src: item.src,
+      fallbackSrc: item.src,
+      alt: item.alt,
+      caption: item.caption,
     };
   }),
+
+  /**
+   * Set to `true` only if you add custom MP3 files into `/public/intro/audio/`.
+   * Keeping this `false` uses the built-in Web Audio synthesizer with zero 404 console errors.
+   */
+  useCustomAudio: false,
 
   /**
    * Optional custom audio clips placed in `/intro/audio/`.

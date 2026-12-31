@@ -143,7 +143,7 @@ export function GlimpseView({
     const gap = 12;
     const stride = slotW + gap;
     const cycleW = GLIMPSE_PHOTOS.length * stride;
-    const copies = Math.max(3, Math.ceil(1500 / cycleW) + 1);
+    const copies = Math.max(2, Math.ceil(1500 / cycleW) + 1);
     const frameY = 433;
     const frameH = 146;
 
@@ -311,11 +311,14 @@ export function GlimpseView({
       />
 
       {/* Subtle floating top utility controls (Back to Coming Soon Scroll + Notify Me) */}
-      <div data-g-reveal="controls" className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex items-center justify-between px-3 py-2.5 sm:px-5 sm:py-3">
+      <div
+        data-g-reveal="controls"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex items-center justify-between pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.625rem,env(safe-area-inset-top))] pb-2 sm:px-5 sm:pt-[max(0.75rem,env(safe-area-inset-top))]"
+      >
         <button
           type="button"
           onClick={onBack}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#EAB874]/55 bg-[#2F0607]/90 sm:bg-[#2F0607]/80 px-3 py-1.5 text-[11px] sm:text-xs font-bold tracking-wide text-[#FBE9CA] sm:backdrop-blur-sm hover:border-[#FFE4A4] hover:bg-[#5C0607] hover:text-white transition-colors cursor-pointer"
+          className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#EAB874]/55 bg-[#2F0607]/90 sm:bg-[#2F0607]/80 px-3.5 py-1.5 text-[11px] sm:text-xs font-bold tracking-wide text-[#FBE9CA] sm:backdrop-blur-sm hover:border-[#FFE4A4] hover:bg-[#5C0607] hover:text-white transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back</span>
@@ -324,7 +327,7 @@ export function GlimpseView({
         <button
           type="button"
           onClick={onOpenNotify}
-          className="pointer-events-auto btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold tracking-wide cursor-pointer"
+          className="pointer-events-auto btn-notify-gold inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold tracking-wide cursor-pointer"
         >
           <Bell className="w-3.5 h-3.5" strokeWidth={2.3} />
           <span>Notify Me</span>
@@ -338,9 +341,9 @@ export function GlimpseView({
           style={{ opacity: 0 }}
           className="relative z-10 w-full h-full flex items-center justify-center overflow-hidden"
         >
-          {/* Proportional 16:9 canvas scaling seamlessly from 1024px laptops up to 1600x900 & 4K */}
+          {/* Proportional 16:9 canvas scaling mathematically 1:1 from split-screen laptops up to 1600x900 & 4K */}
           <div
-            className="relative shrink-0"
+            className="glimpse-canvas relative shrink-0"
             style={{
               width: "min(100vw, calc(100dvh * 16 / 9))",
               height: "min(100dvh, calc(100vw * 9 / 16))",
@@ -442,7 +445,7 @@ export function GlimpseView({
               </span>
               <p
                 className="font-sans font-extrabold uppercase tracking-[0.22em] text-[#FCE4BE] leading-[1.25] whitespace-nowrap"
-                style={{ fontSize: "clamp(10px, 1vw, 15.5px)" }}
+                style={{ fontSize: "clamp(9px, 0.98cqw, 15.5px)" }}
               >
                 A National Level Hackathon
               </p>
@@ -460,7 +463,7 @@ export function GlimpseView({
               <h1
                 className="font-display leading-[1.28] tracking-[0.015em] px-2 pt-0.5 pb-1.5 bg-gradient-to-b from-[#FFF3C8] via-[#F2B65A] to-[#C9812F] bg-clip-text text-transparent whitespace-nowrap"
                 style={{
-                  fontSize: "clamp(25px, 3.85vw, 62px)",
+                  fontSize: "clamp(24px, 3.85cqw, 62px)",
                   filter: "drop-shadow(0 4px 10px rgba(18, 2, 2, 0.85))",
                 }}
               >
@@ -480,7 +483,7 @@ export function GlimpseView({
               <span className="h-[1px] w-[4vw] max-w-[60px] bg-gradient-to-r from-transparent to-[#F2B65A]/80" />
               <p
                 className="font-crest italic font-bold text-[#FBEAD0] leading-[1.35] tracking-[0.03em] whitespace-nowrap drop-shadow-[0_2px_6px_rgba(18,2,2,0.88)]"
-                style={{ fontSize: "clamp(11px, 1.32vw, 21px)" }}
+                style={{ fontSize: "clamp(10px, 1.32cqw, 21px)" }}
               >
                 Imagine • Create • Celebrate
               </p>
@@ -868,7 +871,7 @@ export function GlimpseView({
                   <span
                     className="font-crest font-bold uppercase text-[#FFE8B8] leading-[1.15] tracking-[0.2em] whitespace-nowrap"
                     style={{
-                      fontSize: "clamp(17px, 2.55vw, 41px)",
+                      fontSize: "clamp(15px, 2.55cqw, 41px)",
                       textShadow: "0 2px 6px rgba(18,2,2,0.85), 0 0 18px rgba(255,176,72,0.35)",
                     }}
                   >
@@ -891,7 +894,7 @@ export function GlimpseView({
               </span>
               <p
                 className="font-crest italic font-bold text-[#FFF0D6] leading-[1.2] whitespace-nowrap drop-shadow-[0_3px_10px_rgba(12,2,2,0.92)]"
-                style={{ fontSize: "clamp(16px, 2.15vw, 35px)" }}
+                style={{ fontSize: "clamp(14px, 2.15cqw, 35px)" }}
               >
                 The Next Chapter is on its Way!
               </p>
@@ -904,24 +907,24 @@ export function GlimpseView({
             <p
               data-g-reveal="lower"
               className="absolute inset-x-0 z-30 text-center font-sans font-semibold text-[#F6DFC0] leading-[1.3] tracking-[0.04em] drop-shadow-[0_2px_8px_rgba(12,2,2,0.96)]"
-              style={{ top: "79.4%", fontSize: "clamp(11px, 1.18vw, 19px)" }}
+              style={{ top: "79.4%", fontSize: "clamp(10px, 1.18cqw, 19px)" }}
             >
               Bigger Challenges • More Innovators • A Grander Experience
             </p>
 
-            {/* 4 equal notched-corner dark-maroon cards (extra vertical padding so text never crowds frame!) */}
+            {/* 4 equal notched-corner dark-maroon cards (flex-centered — zero transform conflict!) */}
             <div
-              className="absolute left-1/2 -translate-x-1/2 z-30 grid grid-cols-4"
-              style={{
-                top: "83.6%",
-                width: "49.6%",
-                gap: "3.4%",
-                height: "11.2%",
-              }}
+              className="absolute inset-x-0 z-30 flex justify-center"
+              style={{ top: "83.6%", height: "11.2%" }}
             >
-              {GLIMPSE_CARDS.map((card) => (
-                <NotchedGlimpseCard key={card.line1} {...card} />
-              ))}
+              <div
+                className="grid grid-cols-4 h-full"
+                style={{ width: "49.6%", gap: "3.4%" }}
+              >
+                {GLIMPSE_CARDS.map((card) => (
+                  <NotchedGlimpseCard key={card.line1} {...card} />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -930,7 +933,7 @@ export function GlimpseView({
         <div
           ref={scrollContentRef}
           style={{ opacity: 0 }}
-          className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden px-3.5 pt-14 pb-3 flex flex-col items-center"
+          className="relative z-10 w-full h-full overflow-y-auto overflow-x-hidden thin-scroll pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(3.5rem,calc(env(safe-area-inset-top)+3rem))] pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col items-center"
         >
           {/* SVG clipPath for portrait scalloped temple arch */}
           <svg width="0" height="0" className="absolute" aria-hidden="true">
@@ -1101,7 +1104,7 @@ export function GlimpseView({
                   </p>
 
                   {/* Wide sculpted maroon & gold notched COMING SOON plaque matching reference proportion */}
-                  <div data-g-reveal="plaque" className="relative mt-2 inline-flex items-center justify-center px-8 xs:px-10 py-2 animate-plaque-glow">
+                  <div data-g-reveal="plaque" className="relative mt-2 inline-flex items-center justify-center px-6 xs:px-8 sm:px-10 py-2 animate-plaque-glow">
                     <svg viewBox="0 0 380 64" preserveAspectRatio="none" className="absolute inset-0 w-full h-full drop-shadow-[0_8px_16px_rgba(44,6,6,0.52)]" aria-hidden="true">
                       <defs>
                         <linearGradient id="mPlaqueBg" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
@@ -1127,7 +1130,7 @@ export function GlimpseView({
                     </svg>
                     <div className="relative z-10 flex items-center gap-2.5 xs:gap-3.5">
                       <PlaqueStar />
-                      <span className="font-crest font-bold uppercase text-[1.12rem] xs:text-[1.28rem] tracking-[0.18em] leading-[1.2] text-[#FFF3D8] whitespace-nowrap drop-shadow-[0_2px_4px_rgba(20,2,2,0.82)]">
+                      <span className="font-crest font-bold uppercase text-[0.94rem] xs:text-[1.12rem] sm:text-[1.28rem] tracking-[0.14em] xs:tracking-[0.18em] leading-[1.2] text-[#FFF3D8] whitespace-nowrap drop-shadow-[0_2px_4px_rgba(20,2,2,0.82)]">
                         COMING SOON
                       </span>
                       <PlaqueStar />
@@ -1313,9 +1316,9 @@ export function GlimpseView({
                     {/* Exact Desktop-Matched Left Tilted Carved 3D ScrollRoller (+8.5deg) */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-[-16px] top-1/2 -translate-y-1/2 z-30 h-[400px] flex items-center justify-center"
+                      className="pointer-events-none absolute left-[-10px] xs:left-[-14px] sm:left-[-16px] top-1/2 -translate-y-1/2 z-30 h-[400px] flex items-center justify-center"
                       style={{
-                        transform: "translateY(-50%) rotate(8.5deg) scale(0.6)",
+                        transform: "translateY(-50%) rotate(8.5deg) scale(0.56)",
                         transformOrigin: "center center",
                       }}
                     >
@@ -1325,9 +1328,9 @@ export function GlimpseView({
                     {/* Exact Desktop-Matched Right Tilted Carved 3D ScrollRoller (-8.5deg) */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-[-16px] top-1/2 -translate-y-1/2 z-30 h-[400px] flex items-center justify-center"
+                      className="pointer-events-none absolute right-[-10px] xs:right-[-14px] sm:right-[-16px] top-1/2 -translate-y-1/2 z-30 h-[400px] flex items-center justify-center"
                       style={{
-                        transform: "translateY(-50%) rotate(-8.5deg) scale(0.6)",
+                        transform: "translateY(-50%) rotate(-8.5deg) scale(0.56)",
                         transformOrigin: "center center",
                       }}
                     >
@@ -1350,8 +1353,8 @@ export function GlimpseView({
                     Bigger Challenges • More Innovators • A Grander Experience
                   </p>
 
-                  {/* Single Horizontal 4-Card Row (warm apricot-vellum glass tiles blending into parchment!) */}
-                  <div className="mt-2.5 grid grid-cols-4 gap-1.5 w-full">
+                  {/* Single Horizontal 4-Card Row on >=390px phones; graceful 2x2 grid on ultra-narrow <390px screens */}
+                  <div className="mt-2.5 grid grid-cols-2 xs:grid-cols-4 gap-1.5 w-full">
                     {GLIMPSE_CARDS.map(({ Icon, line1, line2 }) => (
                       <div
                         key={`mc-${line1}`}
@@ -1403,18 +1406,18 @@ export function GlimpseView({
               );
             }
           }}
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6 bg-[#1C0405]/95 sm:bg-[#1C0405]/90 sm:backdrop-blur-md"
+          className="animate-modal-backdrop fixed inset-0 z-[80] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:p-6 bg-[#1C0405]/95 sm:bg-[#1C0405]/90 sm:backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl rounded-2xl border-2 border-[#EAB668] bg-gradient-to-b from-[#490C0D] to-[#240405] p-3 sm:p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85),0_0_40px_rgba(255,154,46,0.22)]"
+            className="animate-modal-card relative w-full max-w-3xl rounded-2xl border-2 border-[#EAB668] bg-gradient-to-b from-[#490C0D] to-[#240405] p-3 sm:p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85),0_0_40px_rgba(255,154,46,0.22)]"
           >
             {/* Close button */}
             <button
               type="button"
               onClick={() => setLightboxIndex(null)}
               aria-label="Close photo preview"
-              className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F2C379]/70 bg-[#2E0607]/90 text-[#FFE8BC] hover:bg-[#6D1311] hover:text-white transition-colors cursor-pointer"
+              className="absolute right-3 top-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F2C379]/70 bg-[#2E0607]/90 text-[#FFE8BC] hover:bg-[#6D1311] hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1516,7 +1519,7 @@ function NotchedGlimpseCard({
   line2: string;
 }) {
   return (
-    <div data-g-reveal="card" className="group relative flex flex-col items-center justify-center w-full h-full text-center px-3 py-2.5 transition-transform duration-300 hover:-translate-y-1">
+    <div data-g-reveal="card" className="group relative flex flex-col items-center justify-center w-full h-full text-center px-3 py-2.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1">
       <svg
         viewBox="0 0 178 90"
         preserveAspectRatio="none"
@@ -1545,7 +1548,7 @@ function NotchedGlimpseCard({
           className="w-[22px] h-[22px] lg:w-[26px] lg:h-[26px] text-[#FFE4A6] drop-shadow-[0_0_10px_rgba(255,190,88,0.62)]"
           strokeWidth={2.2}
         />
-        <p className="mt-1 font-sans font-bold text-[#FFF2DA] leading-[1.24] text-[12px] lg:text-[clamp(10px,0.92vw,14px)] drop-shadow-[0_1px_4px_rgba(12,2,2,0.85)]">
+        <p className="mt-1 font-sans font-bold text-[#FFF2DA] leading-[1.24] text-[clamp(9.5px,0.92cqw,14px)] drop-shadow-[0_1px_4px_rgba(12,2,2,0.85)]">
           <span className="block">{line1}</span>
           <span className="block">{line2}</span>
         </p>

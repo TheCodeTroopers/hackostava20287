@@ -151,8 +151,8 @@ export function CountdownTimer({
       <div
         role="timer"
         aria-label="Countdown timer"
-        className={`relative inline-flex items-center justify-center ${
-          compact ? "gap-1.5" : "gap-2 sm:gap-2.5 lg:gap-3"
+        className={`relative inline-flex items-center justify-center max-w-full ${
+          compact ? "gap-[3px] xs:gap-1.5" : "gap-1.5 md:gap-2.5 lg:gap-3"
         } ${className}`}
       >
         {units.map((unit, idx) => {
@@ -168,10 +168,10 @@ export function CountdownTimer({
                 <div
                   aria-hidden="true"
                   className={`absolute top-0 z-20 flex items-center justify-center rounded-full border-[1.5px] border-[#F0C782] bg-gradient-to-b from-[#7B1412] to-[#4A0607] text-[#F9E3B8] shadow-[0_3px_8px_rgba(32,4,4,0.45)] ${
-                    compact ? "h-5 w-5" : "h-6 w-6 lg:h-7 lg:w-7"
+                    compact ? "h-4 w-4 xs:h-5 xs:w-5" : "h-5 w-5 md:h-6 md:w-6 lg:h-[clamp(22px,3.2dvh,28px)] lg:w-[clamp(22px,3.2dvh,28px)]"
                   }`}
                 >
-                  <Icon className={compact ? "w-2.5 h-2.5" : "w-3 h-3 lg:w-3.5 lg:h-3.5"} strokeWidth={2.2} />
+                  <Icon className={compact ? "w-2 h-2 xs:w-2.5 xs:h-2.5" : "w-2.5 h-2.5 md:w-3 md:h-3 lg:w-3.5 lg:h-3.5"} strokeWidth={2.2} />
                 </div>
 
                 {/* Sculpted maroon plaque with double gold border + crisp Doomsday tick pulse on seconds */}
@@ -182,26 +182,26 @@ export function CountdownTimer({
                       : "border-[#E6B36D] shadow-[0_8px_18px_-6px_rgba(38,5,5,0.55),inset_0_1px_0_rgba(255,224,168,0.35)]"
                   } ${
                     compact
-                      ? "w-[56px] xs:w-[62px] h-[54px] rounded-[12px] pt-2"
-                      : "w-[70px] lg:w-[82px] h-[60px] lg:h-[68px] rounded-[14px] pt-2"
+                      ? "w-[46px] xs:w-[56px] sm:w-[62px] h-[48px] xs:h-[54px] rounded-[11px] xs:rounded-[12px] pt-2"
+                      : "w-[clamp(62px,5.8vw,82px)] h-[clamp(52px,7.8dvh,68px)] rounded-[13px] lg:rounded-[14px] pt-2"
                   }`}
                 >
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute inset-[2.5px] border border-[#E6B36D]/40 ${
-                      compact ? "rounded-[9px]" : "rounded-[11px]"
+                      compact ? "rounded-[8px] xs:rounded-[9px]" : "rounded-[10px] lg:rounded-[11px]"
                     }`}
                   />
                   <span
                     className={`font-crest font-bold tabular-nums leading-none text-[#FFF2D9] drop-shadow-[0_2px_4px_rgba(24,2,2,0.75)] ${
-                      compact ? "text-[1.2rem] xs:text-[1.35rem]" : "text-[1.52rem] lg:text-[1.85rem]"
+                      compact ? "text-[1.05rem] xs:text-[1.24rem]" : "text-[clamp(1.24rem,2.4dvh,1.85rem)]"
                     }`}
                   >
                     {unit.value}
                   </span>
                   <span
-                    className={`mt-0.5 uppercase font-extrabold tracking-[0.12em] text-[#E6BA7A] ${
-                      compact ? "text-[6.5px]" : "text-[8px] lg:text-[8.5px]"
+                    className={`mt-0.5 uppercase font-extrabold tracking-[0.1em] xs:tracking-[0.12em] text-[#E6BA7A] ${
+                      compact ? "text-[6px] xs:text-[6.5px]" : "text-[clamp(7px,1.05dvh,8.5px)]"
                     }`}
                   >
                     {unit.label === "MINUTES" ? "MINS" : unit.label === "SECONDS" ? "SECS" : unit.label}
@@ -214,8 +214,8 @@ export function CountdownTimer({
                   aria-hidden="true"
                   className={`flex flex-col items-center justify-center gap-1 ${compact ? "pt-2" : "pt-2.5"}`}
                 >
-                  <span className="h-[4px] w-[4px] rounded-full bg-[#B86E2A]" />
-                  <span className="h-[4px] w-[4px] rounded-full bg-[#B86E2A]" />
+                  <span className="h-[3px] w-[3px] xs:h-[4px] xs:w-[4px] rounded-full bg-[#B86E2A]" />
+                  <span className="h-[3px] w-[3px] xs:h-[4px] xs:w-[4px] rounded-full bg-[#B86E2A]" />
                 </div>
               )}
             </React.Fragment>
@@ -229,14 +229,14 @@ export function CountdownTimer({
             onClick={handleToggleTick}
             aria-label={tickMuted || !audioActive ? "Unmute countdown tick" : "Mute countdown tick"}
             title={tickMuted || !audioActive ? "Enable tick sound" : "Mute tick sound"}
-            className={`ml-1 inline-flex items-center justify-center rounded-full border border-[#C68D51]/70 bg-[#5C0607]/85 text-[#FFE4A6] hover:bg-[#7A1212] transition-colors cursor-pointer shrink-0 ${
-              compact ? "h-6 w-6 mt-2" : "h-7 w-7 mt-2.5"
+            className={`inline-flex items-center justify-center rounded-full border border-[#C68D51]/70 bg-[#5C0607]/85 text-[#FFE4A6] hover:bg-[#7A1212] transition-colors cursor-pointer shrink-0 ${
+              compact ? "ml-0.5 xs:ml-1 h-5 w-5 xs:h-6 xs:w-6 mt-2" : "ml-1 h-7 w-7 mt-2.5"
             }`}
           >
             {tickMuted || !audioActive ? (
-              <VolumeX className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} />
+              <VolumeX className={compact ? "w-2.5 h-2.5 xs:w-3 xs:h-3" : "w-3.5 h-3.5"} />
             ) : (
-              <Volume2 className={compact ? "w-3 h-3" : "w-3.5 h-3.5"} />
+              <Volume2 className={compact ? "w-2.5 h-2.5 xs:w-3 xs:h-3" : "w-3.5 h-3.5"} />
             )}
           </button>
         )}
