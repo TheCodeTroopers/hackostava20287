@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Berkshire_Swash, Almendra, Nunito_Sans, Kaushan_Script } from "next/font/google";
+import {
+  Berkshire_Swash,
+  Almendra,
+  Nunito_Sans,
+  Kaushan_Script,
+} from "next/font/google";
 import "./globals.css";
 import { EVENT_CONFIG } from "@/lib/eventConfig";
 
@@ -39,14 +44,14 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Hackothsava 2027 — A National Level Hackathon | SMVITM, Udupi",
+  title: "Hackotsava 2027 — A National Level Hackathon | SMVITM, Udupi",
   description:
-    "You are cordially invited to Hackothsava 2027 (Jan 22 – 24, 2027) at SMVITM, Udupi. Build • Solve • Innovate for Real Impact across WeatherGPT, Rural Market Intelligence, and Opportunity Aggregation.",
+    "You are cordially invited to Hackotsava 2027 (Mar 12 - 13, 2027) at SMVITM, Udupi. Imagine • Create • Celebrate",
   metadataBase: new URL(EVENT_CONFIG.siteUrl),
   openGraph: {
-    title: "Hackothsava 2027 — A National Level Hackathon",
+    title: "Hackotsava 2027 — A National Level Hackathon",
     description:
-      "Jan 22 – 24, 2027 · SMVITM, Udupi. Unseal your invitation to Coastal Karnataka's flagship national hackathon.",
+      "Mar 12 - 13, 2027 · SMVITM, Udupi. Unseal your invitation to Coastal Karnataka's flagship national hackathon.",
     type: "website",
     locale: "en_IN",
     images: [
@@ -54,19 +59,19 @@ export const metadata: Metadata = {
         url: "/assets/hero-backdrop.jpg",
         width: 1408,
         height: 768,
-        alt: "Hackothsava 2027 Coastal Karnataka illustrated hero banner",
+        alt: "Hackotsava 2027 Coastal Karnataka illustrated hero banner",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hackothsava 2027 — SMVITM, Udupi",
-    description: "Build • Solve • Innovate for Real Impact · Jan 22 – 24, 2027",
+    title: "Hackotsava 2027 — SMVITM, Udupi",
+    description: "Imagine • Create • Celebrate · Mar 12 – 13, 2027",
     images: ["/assets/hero-backdrop.jpg"],
   },
   icons: {
-    icon: "/assets/logo.jpg",
-    apple: "/assets/logo.jpg",
+    icon: "/assets/logo.png",
+    apple: "/assets/logo.png",
   },
 };
 

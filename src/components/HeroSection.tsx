@@ -45,29 +45,43 @@ export function HeroSection({
       className="relative w-full overflow-hidden parchment-surface"
     >
       {/* Subtle full-page cold-press paper grain texture overlay */}
-      <div className="pointer-events-none absolute inset-0 paper-grain-overlay opacity-75 z-0" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-0 paper-grain-overlay opacity-75 z-0"
+        aria-hidden="true"
+      />
 
       {/* Panoramic Coastal Karnataka watercolor hero illustration matching mockup ditto */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        aria-hidden="true"
+      >
         <img
           src="/assets/hero-backdrop.jpg"
           alt=""
           className="hero-backdrop-blend w-full h-full object-cover object-bottom opacity-95 lg:opacity-100 select-none"
         />
         {/* Soft readability mist over center band on mobile & tablet screens */}
-        <div
-          className="absolute inset-0 bg-[radial-gradient(ellipse_62%_78%_at_50%_40%,rgba(249,237,216,0.74)_0%,rgba(247,234,210,0.34)_58%,transparent_90%)] lg:bg-[radial-gradient(ellipse_44%_72%_at_50%_40%,rgba(249,237,216,0.48)_0%,rgba(247,234,210,0.1)_65%,transparent_100%)]"
-        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_78%_at_50%_40%,rgba(249,237,216,0.74)_0%,rgba(247,234,210,0.34)_58%,transparent_90%)] lg:bg-[radial-gradient(ellipse_44%_72%_at_50%_40%,rgba(249,237,216,0.48)_0%,rgba(247,234,210,0.1)_65%,transparent_100%)]" />
 
         {/* Animated warm golden sunset halo pulse */}
-        <div
-          className="animate-sun-glow hidden sm:block absolute right-[17%] bottom-[38%] h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(255,222,140,0.52)_0%,rgba(242,175,92,0.16)_52%,transparent_75%)]"
-        />
+        <div className="animate-sun-glow hidden sm:block absolute right-[17%] bottom-[38%] h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(255,222,140,0.52)_0%,rgba(242,175,92,0.16)_52%,transparent_75%)]" />
 
         {/* Drifting ink seabirds soaring across sky */}
-        <FlyingBird className="hidden md:block absolute left-[18%] top-[18%] animate-bird-glide" delay="0s" scale={0.95} />
-        <FlyingBird className="hidden md:block absolute left-[35%] top-[24%] animate-bird-glide" delay="6.5s" scale={0.78} />
-        <FlyingBird className="hidden lg:block absolute left-[52%] top-[15%] animate-bird-glide" delay="12s" scale={0.85} />
+        <FlyingBird
+          className="hidden md:block absolute left-[18%] top-[18%] animate-bird-glide"
+          delay="0s"
+          scale={0.95}
+        />
+        <FlyingBird
+          className="hidden md:block absolute left-[35%] top-[24%] animate-bird-glide"
+          delay="6.5s"
+          scale={0.78}
+        />
+        <FlyingBird
+          className="hidden lg:block absolute left-[52%] top-[15%] animate-bird-glide"
+          delay="12s"
+          scale={0.85}
+        />
 
         {/* Subtle animated horizon wave shimmer on right side */}
         <div className="hidden lg:block animate-wave-drift absolute right-0 bottom-[16%] w-[36%] h-14 opacity-25 bg-[repeating-radial-gradient(ellipse_at_50%_100%,transparent_0px,transparent_12px,rgba(255,248,234,0.6)_13px,transparent_15px)]" />
@@ -84,18 +98,20 @@ export function HeroSection({
               jumpTo("home");
             }}
             className="group flex items-center gap-2.5 shrink-0"
-            aria-label="Hackothsava 2027 Home"
+            aria-label="Hackotsava 2027 Home"
           >
             <div className="h-14 w-14 sm:h-16 sm:w-16 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
               {!logoError ? (
                 <img
-                  src="/assets/logo.jpg"
-                  alt="Hackothsava 2027 Logo"
+                  src="/assets/logo.png"
+                  alt="Hackotsava 2027 Logo"
                   onError={() => setLogoError(true)}
                   className="w-full h-full object-contain mix-blend-multiply brightness-[1.12] contrast-[1.1] select-none"
                   style={{
-                    maskImage: "radial-gradient(ellipse 52% 48% at 50% 50%, black 78%, transparent 100%)",
-                    WebkitMaskImage: "radial-gradient(ellipse 52% 48% at 50% 50%, black 78%, transparent 100%)",
+                    maskImage:
+                      "radial-gradient(ellipse 52% 48% at 50% 50%, black 78%, transparent 100%)",
+                    WebkitMaskImage:
+                      "radial-gradient(ellipse 52% 48% at 50% 50%, black 78%, transparent 100%)",
                   }}
                 />
               ) : (
@@ -164,11 +180,19 @@ export function HeroSection({
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={
+                mobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
+              }
               aria-expanded={mobileMenuOpen}
               className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C99156]/60 bg-[#FFF7E8]/85 text-[#3B1010] shadow-sm backdrop-blur-sm"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
             </button>
           </div>
         </div>
@@ -230,11 +254,11 @@ export function HeroSection({
             {EVENT_CONFIG.kicker}
           </p>
 
-          {/* Exact monumental HACKOTHSAVA 2027 lockup mirroring mockup */}
+          {/* Exact monumental HACKOTSAVA 2027 lockup mirroring mockup */}
           <h1 className="mt-2 font-display text-[3rem] xs:text-[3.5rem] sm:text-[4.65rem] lg:text-[5.2rem] leading-[0.95] text-[#4E0708] drop-shadow-[0_2px_0_rgba(255,248,234,0.85)]">
             <span className="inline-block">H</span>
             <span className="font-crest font-bold tracking-[0.04em] text-[0.76em] align-[0.06em]">
-              ACKOTHSAVA
+              ACKOTSAVA
             </span>
           </h1>
 
@@ -256,7 +280,10 @@ export function HeroSection({
               <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#5C0607]" />
               {EVENT_CONFIG.dateLabel}
             </span>
-            <span className="hidden sm:inline text-[#A67040]" aria-hidden="true">
+            <span
+              className="hidden sm:inline text-[#A67040]"
+              aria-hidden="true"
+            >
               |
             </span>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF7E8]/55 px-3 py-1 backdrop-blur-[2px]">
@@ -334,7 +361,10 @@ export function HeroSection({
       </div>
 
       {/* ================= BOTTOM CURLING TEAL WAVE BORDER ================= */}
-      <div className="relative z-10 w-full -mt-12 sm:-mt-16 lg:-mt-20 pointer-events-none overflow-hidden" aria-hidden="true">
+      <div
+        className="relative z-10 w-full -mt-12 sm:-mt-16 lg:-mt-20 pointer-events-none overflow-hidden"
+        aria-hidden="true"
+      >
         {!waveError ? (
           <img
             src="/assets/wave-border.jpg"
@@ -342,8 +372,10 @@ export function HeroSection({
             onError={() => setWaveError(true)}
             className="w-full h-24 sm:h-36 lg:h-48 object-cover object-bottom mix-blend-multiply opacity-95 select-none"
             style={{
-              maskImage: "linear-gradient(to bottom, transparent 0%, black 32%, black 100%)",
-              WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 32%, black 100%)",
+              maskImage:
+                "linear-gradient(to bottom, transparent 0%, black 32%, black 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent 0%, black 32%, black 100%)",
             }}
           />
         ) : (

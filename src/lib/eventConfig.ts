@@ -2,21 +2,22 @@
 export const COMING_SOON_ONLY = true;
 
 export const EVENT_CONFIG = {
-  name: "Hackothsava 2027",
+  name: "Hackotsava 2027",
   inviteLine: "You are Cordially Invited to",
   kicker: "A National Level Hackathon",
-  tagline: "Build • Solve • Innovate for Real Impact",
-  dateLabel: "Jan 22 – 24, 2027",
+  tagline: "Imagine • Create • Celebrate",
+  dateLabel: "Mar 12 – 13, 2027",
   venue: "SMVITM, Udupi",
   venueFull: "Shri Madhwa Vadiraja Institute of Technology & Management, Bantakal, Udupi",
-  targetIso: "2027-01-22T09:00:00+05:30",
+  targetIso: "2027-03-12T00:00:00+05:30",
+  countdownStartIso: "2027-01-01T00:00:00+05:30",
   registrationOpenLabel: "Registrations open Jan 1, 2027",
-  notifyFormUrl: "https://forms.gle/replace-with-hackothsava-notify-form",
-  contactEmail: "hackothsava@sode-edu.in",
+  notifyFormUrl: "https://forms.gle/replace-with-hackotsava-notify-form",
+  contactEmail: "hackotsava@sode-edu.in",
   contactPhone: "+91 820 258 9182",
-  siteUrl: "https://hackothsava-2027.vercel.app",
-  storageKeyVisited: "hackothsava2027_visited_v1",
-  storageKeySound: "hackothsava2027_sound_v1",
+  siteUrl: "https://hackotsava-2027.vercel.app",
+  storageKeyVisited: "hackotsava2027_visited_v1",
+  storageKeySound: "hackotsava2027_sound_v1",
 } as const;
 
 export const NAV_LINKS = [
@@ -69,27 +70,27 @@ export const CHALLENGES = [
 
 export const TIMELINE_STEPS = [
   {
-    date: "Jan 1, 2027",
+    date: "Jan 25, 2027",
     title: "Scroll Opens — Registrations Live",
     description: "Team registrations, abstract submissions, and problem statement dossiers unlock nationwide.",
   },
   {
-    date: "Jan 12, 2027",
+    date: "Feb 27, 2027",
     title: "Shortlist Announcement",
     description: "Top national student teams shortlisted by industry mentors and faculty review panels.",
   },
   {
-    date: "Jan 22, 2027 · 09:00 AM",
+    date: "Mar 12, 2027 · 09:00 AM",
     title: "Utsava Inauguration & Kickoff",
     description: "Check-in at SMVITM Bantakal, keynote welcome, and the 36-hour national build begins.",
   },
   {
-    date: "Jan 23, 2027",
+    date: "Mar 12, 2027 · Evening",
     title: "Mentor Checkpoints & Mid-Eval",
     description: "Live architecture reviews, coastal evening cultural break, and overnight sprint support.",
   },
   {
-    date: "Jan 24, 2027",
+    date: "Mar 13, 2027",
     title: "Grand Jury Pitch & Valedictory",
     description: "Working demos on stage, prize distribution, and partner incubation fast-tracks.",
   },
@@ -104,12 +105,12 @@ export const SPONSORS = [
 
 export const FAQS = [
   {
-    q: "Who can participate in Hackothsava 2027?",
+    q: "Who can participate in Hackotsava 2027?",
     a: "Undergraduate and postgraduate students from any recognized college or university across India may form teams of 2 to 4 builders.",
   },
   {
     q: "When do official registrations open?",
-    a: "Full portal registration opens on January 1, 2027. Use the Notify Me button on the invitation scroll or homepage to receive the early link first.",
+    a: "Full portal registration opens on January 25, 2027. Use the Notify Me button on the invitation scroll or homepage to receive the early link first.",
   },
   {
     q: "Where is the venue located?",
@@ -117,7 +118,7 @@ export const FAQS = [
   },
   {
     q: "Is there any registration fee or hardware track?",
-    a: "Final fee waiver details, travel assistance notes, and optional IoT/edge kits for WeatherGPT will be published alongside the January 1 launch.",
+    a: "Yes, will be updated later.",
   },
   {
     q: "Can we bring a pre-built project?",

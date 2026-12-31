@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import {
+  ArrowRight,
   Bell,
   ChevronDown,
   ChevronUp,
@@ -12,11 +13,17 @@ import {
 } from "lucide-react";
 import { EVENT_CONFIG } from "@/lib/eventConfig";
 import { GLIMPSE_ASSETS, GLIMPSE_PHOTOS } from "@/lib/glimpseConfig";
-import { playScrollOpenChime, playSealTap } from "@/lib/sound";
+import { INTRO_CONFIG } from "@/lib/introConfig";
+import {
+  playScrollOpenChime,
+  playSealTap,
+  unlockSharedAudio,
+} from "@/lib/sound";
 import { GoldFlourish } from "./OrnamentalSvg";
 import { ScrollRoller } from "./ScrollRoller";
 import { MaroonEtchingBackdrop } from "./MaroonEtchingBackdrop";
-import { RoyalPreloader } from "./RoyalPreloader";
+import { CinematicIntro } from "./CinematicIntro";
+import { CountdownTimer } from "./CountdownTimer";
 import { GlimpseView } from "./GlimpseView";
 import {
   ComingSoonBanner,
@@ -28,7 +35,12 @@ import {
   RoyalSilkCornerLeft,
 } from "./RoyalScrollFrame";
 
-export type ExperienceStage = "sealed" | "unrolling" | "invitation" | "entering" | "done";
+export type ExperienceStage =
+  | "sealed"
+  | "unrolling"
+  | "invitation"
+  | "entering"
+  | "done";
 
 // Only preload the exact artwork files actively rendered on the current device
 const CORE_PRELOAD_ASSETS = [
@@ -36,7 +48,8 @@ const CORE_PRELOAD_ASSETS = [
   "/assets/scroll-closed.jpg",
   "/assets/wax-seal-embossed.jpg",
   "/assets/parchment-texture.jpg",
-  "/assets/logo.jpg",
+  "/assets/logo.png",
+  "/assets/smvitm-logo.png",
 ];
 
 // Hype-building teaser storyline (no track or duration spoilers — pure Coming Soon anticipation!)
@@ -56,22 +69,150 @@ const STORY_CHAPTERS = [
 ] as const;
 
 const BURST_PETALS = [
-  { dx: "-145px", dy: "-85px", rot: "-240deg", dur: "1.25s", color: "#DEA975", size: 7, round: true },
-  { dx: "138px", dy: "-92px", rot: "260deg", dur: "1.35s", color: "#F2C98A", size: 8, round: false },
-  { dx: "-168px", dy: "40px", rot: "-310deg", dur: "1.45s", color: "#D47A2A", size: 9, round: false },
-  { dx: "162px", dy: "55px", rot: "300deg", dur: "1.4s", color: "#E8B46D", size: 6, round: true },
-  { dx: "-92px", dy: "-140px", rot: "-190deg", dur: "1.2s", color: "#F7DCAA", size: 6, round: true },
-  { dx: "96px", dy: "-135px", rot: "220deg", dur: "1.3s", color: "#C95A22", size: 8, round: false },
-  { dx: "-120px", dy: "152px", rot: "-340deg", dur: "1.55s", color: "#DEA975", size: 9, round: false },
-  { dx: "118px", dy: "160px", rot: "350deg", dur: "1.5s", color: "#F0C994", size: 7, round: true },
-  { dx: "-48px", dy: "184px", rot: "-260deg", dur: "1.6s", color: "#D98A3C", size: 8, round: false },
-  { dx: "56px", dy: "178px", rot: "275deg", dur: "1.55s", color: "#E5B982", size: 6, round: true },
-  { dx: "-192px", dy: "-20px", rot: "-290deg", dur: "1.4s", color: "#F2D29B", size: 7, round: false },
-  { dx: "186px", dy: "-15px", rot: "295deg", dur: "1.45s", color: "#CC6E2B", size: 8, round: false },
-  { dx: "-35px", dy: "-154px", rot: "-180deg", dur: "1.15s", color: "#FBE5B7", size: 5, round: true },
-  { dx: "42px", dy: "-158px", rot: "200deg", dur: "1.25s", color: "#DEA975", size: 6, round: true },
-  { dx: "-82px", dy: "102px", rot: "-210deg", dur: "1.35s", color: "#E8A254", size: 7, round: false },
-  { dx: "88px", dy: "110px", rot: "235deg", dur: "1.38s", color: "#F2C98A", size: 5, round: true },
+  {
+    dx: "-145px",
+    dy: "-85px",
+    rot: "-240deg",
+    dur: "1.25s",
+    color: "#DEA975",
+    size: 7,
+    round: true,
+  },
+  {
+    dx: "138px",
+    dy: "-92px",
+    rot: "260deg",
+    dur: "1.35s",
+    color: "#F2C98A",
+    size: 8,
+    round: false,
+  },
+  {
+    dx: "-168px",
+    dy: "40px",
+    rot: "-310deg",
+    dur: "1.45s",
+    color: "#D47A2A",
+    size: 9,
+    round: false,
+  },
+  {
+    dx: "162px",
+    dy: "55px",
+    rot: "300deg",
+    dur: "1.4s",
+    color: "#E8B46D",
+    size: 6,
+    round: true,
+  },
+  {
+    dx: "-92px",
+    dy: "-140px",
+    rot: "-190deg",
+    dur: "1.2s",
+    color: "#F7DCAA",
+    size: 6,
+    round: true,
+  },
+  {
+    dx: "96px",
+    dy: "-135px",
+    rot: "220deg",
+    dur: "1.3s",
+    color: "#C95A22",
+    size: 8,
+    round: false,
+  },
+  {
+    dx: "-120px",
+    dy: "152px",
+    rot: "-340deg",
+    dur: "1.55s",
+    color: "#DEA975",
+    size: 9,
+    round: false,
+  },
+  {
+    dx: "118px",
+    dy: "160px",
+    rot: "350deg",
+    dur: "1.5s",
+    color: "#F0C994",
+    size: 7,
+    round: true,
+  },
+  {
+    dx: "-48px",
+    dy: "184px",
+    rot: "-260deg",
+    dur: "1.6s",
+    color: "#D98A3C",
+    size: 8,
+    round: false,
+  },
+  {
+    dx: "56px",
+    dy: "178px",
+    rot: "275deg",
+    dur: "1.55s",
+    color: "#E5B982",
+    size: 6,
+    round: true,
+  },
+  {
+    dx: "-192px",
+    dy: "-20px",
+    rot: "-290deg",
+    dur: "1.4s",
+    color: "#F2D29B",
+    size: 7,
+    round: false,
+  },
+  {
+    dx: "186px",
+    dy: "-15px",
+    rot: "295deg",
+    dur: "1.45s",
+    color: "#CC6E2B",
+    size: 8,
+    round: false,
+  },
+  {
+    dx: "-35px",
+    dy: "-154px",
+    rot: "-180deg",
+    dur: "1.15s",
+    color: "#FBE5B7",
+    size: 5,
+    round: true,
+  },
+  {
+    dx: "42px",
+    dy: "-158px",
+    rot: "200deg",
+    dur: "1.25s",
+    color: "#DEA975",
+    size: 6,
+    round: true,
+  },
+  {
+    dx: "-82px",
+    dy: "102px",
+    rot: "-210deg",
+    dur: "1.35s",
+    color: "#E8A254",
+    size: 7,
+    round: false,
+  },
+  {
+    dx: "88px",
+    dy: "110px",
+    rot: "235deg",
+    dur: "1.38s",
+    color: "#F2C98A",
+    size: 5,
+    round: true,
+  },
 ];
 
 export function ScrollExperience({
@@ -94,7 +235,9 @@ export function ScrollExperience({
   onComplete: () => void;
 }) {
   const [assetsReady, setAssetsReady] = useState(false);
-  const [loadProgress, setLoadProgress] = useState(0);
+  const [, setLoadProgress] = useState(0);
+  const [introResolved, setIntroResolved] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [showPetals, setShowPetals] = useState(false);
   const [logoFallback, setLogoFallback] = useState(false);
@@ -102,8 +245,12 @@ export function ScrollExperience({
   const [isDesktop, setIsDesktop] = useState(false);
   const [isWideGlimpse, setIsWideGlimpse] = useState(false);
   const [hasDropped, setHasDropped] = useState(false);
-  const [glimpseState, setGlimpseState] = useState<"idle" | "closing" | "loading" | "open" | "returning">("idle");
-  const [glimpseLoadedMap, setGlimpseLoadedMap] = useState<Record<string, boolean>>({});
+  const [glimpseState, setGlimpseState] = useState<
+    "idle" | "closing" | "loading" | "open" | "returning"
+  >("idle");
+  const [glimpseLoadedMap, setGlimpseLoadedMap] = useState<
+    Record<string, boolean>
+  >({});
 
   // Story chapter state inside the opened scroll:
   // 0 = Chapter I quill writing, 1 = Chapter II quill writing, 2 = Full official invitation
@@ -157,6 +304,28 @@ export function ScrollExperience({
   const wheelLockRef = useRef(false);
   const touchStartYRef = useRef<number | null>(null);
 
+  // Play the 21s Cinematic Theatre Intro once per browser session (use ?intro=1 to replay)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const forceIntro = params.get("intro") === "1";
+      const forceOpen = params.get("open") === "1";
+      const seen =
+        window.sessionStorage.getItem(INTRO_CONFIG.sessionKey) === "1";
+      if (!forceIntro && (seen || forceOpen)) {
+        setShowIntro(false);
+        setPreloaderDone(true);
+      } else {
+        setShowIntro(true);
+      }
+    } catch {
+      setShowIntro(false);
+      setPreloaderDone(true);
+    } finally {
+      setIntroResolved(true);
+    }
+  }, []);
+
   // Responsive checks: horizontal Coming Soon scroll (>= 768px) & 16:9 Glimpse canvas (>= 1024px)
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -188,7 +357,13 @@ export function ScrollExperience({
       GLIMPSE_ASSETS.lighthouseSketch,
     ];
     if (!comingSoonOnly) {
-      localAssets.push("/assets/hero-backdrop.jpg", "/assets/wave-border.jpg");
+      localAssets.push(
+        "/assets/hero-backdrop.jpg",
+        "/assets/wave-border.jpg",
+        "/assets/card-weather.jpg",
+        "/assets/card-rural.jpg",
+        "/assets/card-career.jpg",
+      );
     }
 
     const total = localAssets.length + GLIMPSE_PHOTOS.length + 1; // +1 for webfonts
@@ -199,7 +374,11 @@ export function ScrollExperience({
       if (!cancelled) setLoadProgress(Math.min(1, completed / total));
     };
 
-    const loadWithRetry = (src: string, photoId?: string, attempt = 0): Promise<void> =>
+    const loadWithRetry = (
+      src: string,
+      photoId?: string,
+      attempt = 0,
+    ): Promise<void> =>
       new Promise<void>((resolve) => {
         const img = new window.Image();
         img.decoding = "async";
@@ -209,10 +388,13 @@ export function ScrollExperience({
             setGlimpseLoadedMap((prev) => ({ ...prev, [photoId]: true }));
           }
           if (typeof img.decode === "function") {
-            img.decode().catch(() => {}).finally(() => {
-              bump();
-              resolve();
-            });
+            img
+              .decode()
+              .catch(() => {})
+              .finally(() => {
+                bump();
+                resolve();
+              });
           } else {
             bump();
             resolve();
@@ -309,9 +491,21 @@ export function ScrollExperience({
 
     if (prefersReduced) {
       setHasDropped(true);
-      if (sealedWrapRef.current) gsap.set(sealedWrapRef.current, { opacity: 1, y: 0, rotation: 0, scale: 1 });
-      if (dropShadowRef.current) gsap.set(dropShadowRef.current, { opacity: 0.72, scaleX: 1, scaleY: 1 });
-      if (sealPromptRef.current) gsap.set(sealPromptRef.current, { opacity: 1, y: 0 });
+      if (sealedWrapRef.current)
+        gsap.set(sealedWrapRef.current, {
+          opacity: 1,
+          y: 0,
+          rotation: 0,
+          scale: 1,
+        });
+      if (dropShadowRef.current)
+        gsap.set(dropShadowRef.current, {
+          opacity: 0.72,
+          scaleX: 1,
+          scaleY: 1,
+        });
+      if (sealPromptRef.current)
+        gsap.set(sealPromptRef.current, { opacity: 1, y: 0 });
       return;
     }
 
@@ -319,19 +513,36 @@ export function ScrollExperience({
     const tl = gsap.timeline({ onComplete: () => setHasDropped(true) });
     dropTlRef.current = tl;
 
-    gsap.set(sealedWrapRef.current, { y: "-72vh", scale: 0.88, rotation: -5, opacity: 1 });
+    gsap.set(sealedWrapRef.current, {
+      y: "-72vh",
+      scale: 0.88,
+      rotation: -5,
+      opacity: 1,
+    });
     gsap.set(dropShadowRef.current, { opacity: 0, scaleX: 0.45, scaleY: 0.4 });
     gsap.set(sealPromptRef.current, { opacity: 0, y: 14 });
 
     tl.to(
       sealedWrapRef.current,
-      { y: "14px", scale: 1.025, rotation: 1.6, duration: 0.72, ease: "power3.in" },
-      0.12
+      {
+        y: "14px",
+        scale: 1.025,
+        rotation: 1.6,
+        duration: 0.72,
+        ease: "power3.in",
+      },
+      0.12,
     )
       .to(
         dropShadowRef.current,
-        { opacity: 0.88, scaleX: 1.08, scaleY: 1.05, duration: 0.72, ease: "power3.in" },
-        0.12
+        {
+          opacity: 0.88,
+          scaleX: 1.08,
+          scaleY: 1.05,
+          duration: 0.72,
+          ease: "power3.in",
+        },
+        0.12,
       )
       .to(sealedWrapRef.current, {
         y: "-10px",
@@ -340,7 +551,11 @@ export function ScrollExperience({
         duration: 0.24,
         ease: "power2.out",
       })
-      .to(dropShadowRef.current, { opacity: 0.62, scaleX: 0.94, duration: 0.24, ease: "power2.out" }, "<")
+      .to(
+        dropShadowRef.current,
+        { opacity: 0.62, scaleX: 0.94, duration: 0.24, ease: "power2.out" },
+        "<",
+      )
       .to(sealedWrapRef.current, {
         y: "0px",
         scale: 1,
@@ -348,8 +563,16 @@ export function ScrollExperience({
         duration: 0.36,
         ease: "elastic.out(1, 0.55)",
       })
-      .to(dropShadowRef.current, { opacity: 0.78, scaleX: 1, duration: 0.36, ease: "power2.out" }, "<")
-      .to(sealPromptRef.current, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, "-=0.22");
+      .to(
+        dropShadowRef.current,
+        { opacity: 0.78, scaleX: 1, duration: 0.36, ease: "power2.out" },
+        "<",
+      )
+      .to(
+        sealPromptRef.current,
+        { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" },
+        "-=0.22",
+      );
   }, [stage, preloaderDone, hasDropped]);
 
   // Live "written on the spot" letter-by-letter quill calligraphy animation!
@@ -363,8 +586,19 @@ export function ScrollExperience({
 
     if (storyStep === 2) {
       if (prefersReduced) {
-        if (inviteContentRef.current) gsap.set(inviteContentRef.current, { opacity: 1 });
-        gsap.set("[data-reveal]", { opacity: 1, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1, rotation: 0, rotationX: 0, clipPath: "none" });
+        if (inviteContentRef.current)
+          gsap.set(inviteContentRef.current, { opacity: 1 });
+        gsap.set("[data-reveal]", {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          scaleX: 1,
+          scaleY: 1,
+          rotation: 0,
+          rotationX: 0,
+          clipPath: "none",
+        });
         return;
       }
 
@@ -373,33 +607,64 @@ export function ScrollExperience({
         const tl = gsap.timeline({ defaults: { clearProps: "willChange" } });
 
         const crown = rootRef.current?.querySelector("[data-reveal='crown']");
-        const crownGlow = rootRef.current?.querySelector("[data-reveal='crown-glow']");
-        const pennant = rootRef.current?.querySelector("[data-reveal='pennant']");
+        const crownGlow = rootRef.current?.querySelector(
+          "[data-reveal='crown-glow']",
+        );
+        const pennant = rootRef.current?.querySelector(
+          "[data-reveal='pennant']",
+        );
         const silk = rootRef.current?.querySelector("[data-reveal='silk']");
-        const medallion = rootRef.current?.querySelector("[data-reveal='medallion']");
+        const medallion = rootRef.current?.querySelector(
+          "[data-reveal='medallion']",
+        );
         const kicker = rootRef.current?.querySelector("[data-reveal='kicker']");
-        const kickerLines = rootRef.current?.querySelectorAll("[data-reveal='kicker-line']");
+        const kickerLines = rootRef.current?.querySelectorAll(
+          "[data-reveal='kicker-line']",
+        );
         const title = rootRef.current?.querySelector("[data-reveal='title']");
         const year = rootRef.current?.querySelector("[data-reveal='year']");
-        const flourishL = rootRef.current?.querySelectorAll("[data-reveal='flourish-l']");
-        const flourishR = rootRef.current?.querySelectorAll("[data-reveal='flourish-r']");
-        const tagline = rootRef.current?.querySelector("[data-reveal='tagline']");
+        const flourishL = rootRef.current?.querySelectorAll(
+          "[data-reveal='flourish-l']",
+        );
+        const flourishR = rootRef.current?.querySelectorAll(
+          "[data-reveal='flourish-r']",
+        );
+        const tagline = rootRef.current?.querySelector(
+          "[data-reveal='tagline']",
+        );
         const banner = rootRef.current?.querySelector("[data-reveal='banner']");
-        const announce = rootRef.current?.querySelector("[data-reveal='announce']");
-        const subtitle = rootRef.current?.querySelector("[data-reveal='subtitle']");
-        const featureTiles = rootRef.current?.querySelectorAll("[data-reveal='feature-tile']");
-        const outerActions = rootRef.current?.querySelectorAll("[data-reveal='actions'] > button");
+        const countdownBadges = rootRef.current?.querySelectorAll(
+          "[data-reveal='countdown-badge']",
+        );
+        const announce = rootRef.current?.querySelector(
+          "[data-reveal='announce']",
+        );
+        const subtitle = rootRef.current?.querySelector(
+          "[data-reveal='subtitle']",
+        );
+        const featureTiles = rootRef.current?.querySelectorAll(
+          "[data-reveal='feature-tile']",
+        );
+        const outerActions = rootRef.current?.querySelectorAll(
+          "[data-reveal='actions'] > button",
+        );
 
-        if (inviteContentRef.current) gsap.set(inviteContentRef.current, { opacity: 1 });
+        if (inviteContentRef.current)
+          gsap.set(inviteContentRef.current, { opacity: 1 });
 
-        // 1. Crown crest stamps down into the cupola dome with gold halo ring flash
+        // 1. Crown crest stamps straight down into dead-center cupola dome (no xPercent collision!)
         if (crown) {
-          const isCrownCentered = crown.classList.contains("-translate-x-1/2");
           tl.fromTo(
             crown,
-            { ...(isCrownCentered ? { xPercent: -50 } : {}), y: -48, scale: 0.62, opacity: 0 },
-            { ...(isCrownCentered ? { xPercent: -50 } : {}), y: 0, scale: 1, opacity: 1, duration: 0.62, ease: "back.out(1.75)" },
-            0.0
+            { y: -48, scale: 0.62, opacity: 0 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.62,
+              ease: "back.out(1.75)",
+            },
+            0.0,
           );
         }
         if (crownGlow) {
@@ -407,7 +672,7 @@ export function ScrollExperience({
             crownGlow,
             { scale: 0.65, opacity: 0.85 },
             { scale: 1.9, opacity: 0, duration: 0.85, ease: "power2.out" },
-            0.22
+            0.22,
           );
         }
 
@@ -416,29 +681,58 @@ export function ScrollExperience({
           tl.fromTo(
             silk,
             { clipPath: "inset(0% 100% 100% 0%)", opacity: 0 },
-            { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.65, ease: "power3.out" },
-            0.08
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              opacity: 1,
+              duration: 0.65,
+              ease: "power3.out",
+            },
+            0.08,
           );
         }
         if (pennant) {
           tl.fromTo(
             pennant,
             { scaleY: 0, rotation: -6, opacity: 0 },
-            { scaleY: 1, rotation: 0, opacity: 1, duration: 0.68, ease: "power3.out" },
-            0.12
+            {
+              scaleY: 1,
+              rotation: 0,
+              opacity: 1,
+              duration: 0.68,
+              ease: "power3.out",
+            },
+            0.12,
           )
-            .to(pennant, { rotation: 3.2, duration: 0.28, ease: "sine.inOut" }, 0.72)
-            .to(pennant, { rotation: -1.4, duration: 0.26, ease: "sine.inOut" }, 1.0)
-            .to(pennant, { rotation: 0, duration: 0.24, ease: "sine.out" }, 1.26);
+            .to(
+              pennant,
+              { rotation: 3.2, duration: 0.28, ease: "sine.inOut" },
+              0.72,
+            )
+            .to(
+              pennant,
+              { rotation: -1.4, duration: 0.26, ease: "sine.inOut" },
+              1.0,
+            )
+            .to(
+              pennant,
+              { rotation: 0, duration: 0.24, ease: "sine.out" },
+              1.26,
+            );
         }
 
-        // 3. Bottom compass medallion spins & locks in place dead-center
+        // 3. Bottom compass medallion spins & locks in place dead-center (flex-centered wrapper!)
         if (medallion) {
           tl.fromTo(
             medallion,
-            { xPercent: -50, rotation: -180, scale: 0.25, opacity: 0 },
-            { xPercent: -50, rotation: 0, scale: 1, opacity: 1, duration: 0.72, ease: "back.out(1.6)" },
-            0.14
+            { rotation: -180, scale: 0.25, opacity: 0 },
+            {
+              rotation: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.72,
+              ease: "back.out(1.6)",
+            },
+            0.14,
           );
         }
 
@@ -448,7 +742,7 @@ export function ScrollExperience({
             kicker,
             { opacity: 0, y: 10 },
             { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" },
-            0.22
+            0.22,
           );
         }
         if (kickerLines?.length) {
@@ -456,13 +750,18 @@ export function ScrollExperience({
             kickerLines,
             { scaleX: 0 },
             { scaleX: 1, duration: 0.55, ease: "power3.out" },
-            0.28
+            0.28,
           );
         }
         if (title) {
           tl.fromTo(
             title,
-            { clipPath: "inset(-22% -14% 100% -14%)", y: 26, scale: 0.96, opacity: 0 },
+            {
+              clipPath: "inset(-22% -14% 100% -14%)",
+              y: 26,
+              scale: 0.96,
+              opacity: 0,
+            },
             {
               clipPath: "inset(-22% -14% -22% -14%)",
               y: 0,
@@ -472,7 +771,7 @@ export function ScrollExperience({
               ease: "power4.out",
               clearProps: "clipPath,willChange",
             },
-            0.3
+            0.3,
           );
         }
         if (year) {
@@ -480,23 +779,35 @@ export function ScrollExperience({
             year,
             { scale: 1.28, opacity: 0, y: 6 },
             { scale: 1, opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
-            0.48
+            0.48,
           );
         }
         if (flourishL?.length) {
           tl.fromTo(
             flourishL,
             { clipPath: "inset(0% 0% 0% 100%)", opacity: 0 },
-            { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.58, ease: "power2.out", clearProps: "clipPath,willChange" },
-            0.54
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              opacity: 1,
+              duration: 0.58,
+              ease: "power2.out",
+              clearProps: "clipPath,willChange",
+            },
+            0.54,
           );
         }
         if (flourishR?.length) {
           tl.fromTo(
             flourishR,
             { clipPath: "inset(0% 100% 0% 0%)", opacity: 0 },
-            { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.58, ease: "power2.out", clearProps: "clipPath,willChange" },
-            0.54
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              opacity: 1,
+              duration: 0.58,
+              ease: "power2.out",
+              clearProps: "clipPath,willChange",
+            },
+            0.54,
           );
         }
         if (tagline) {
@@ -504,7 +815,7 @@ export function ScrollExperience({
             tagline,
             { opacity: 0, y: 12 },
             { opacity: 1, y: 0, duration: 0.48, ease: "power2.out" },
-            0.66
+            0.66,
           );
         }
 
@@ -513,8 +824,32 @@ export function ScrollExperience({
           tl.fromTo(
             banner,
             { clipPath: "inset(0% 50% 0% 50%)", scaleX: 0.88, opacity: 0 },
-            { clipPath: "inset(0% 0% 0% 0%)", scaleX: 1, opacity: 1, duration: 0.58, ease: "power3.out", clearProps: "clipPath,willChange" },
-            0.78
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              scaleX: 1,
+              opacity: 1,
+              duration: 0.58,
+              ease: "power3.out",
+              clearProps: "clipPath,willChange",
+            },
+            0.78,
+          );
+        }
+
+        // 5b. Doomsday-style ticking countdown plaques snap in crisp sequence
+        if (countdownBadges?.length) {
+          tl.fromTo(
+            countdownBadges,
+            { y: 12, scale: 0.9, opacity: 0 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.42,
+              stagger: 0.06,
+              ease: "back.out(1.45)",
+            },
+            0.92,
           );
         }
 
@@ -524,7 +859,7 @@ export function ScrollExperience({
             announce,
             { opacity: 0, y: 14 },
             { opacity: 1, y: 0, duration: 0.46, ease: "power2.out" },
-            0.98
+            0.98,
           );
         }
         if (subtitle) {
@@ -532,11 +867,12 @@ export function ScrollExperience({
             subtitle,
             { opacity: 0, y: 10 },
             { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" },
-            1.1
+            1.1,
           );
         }
         if (featureTiles?.length) {
-          const isMobileTiles = !window.matchMedia("(min-width: 768px)").matches;
+          const isMobileTiles =
+            !window.matchMedia("(min-width: 768px)").matches;
           tl.fromTo(
             featureTiles,
             isMobileTiles
@@ -551,15 +887,21 @@ export function ScrollExperience({
               stagger: 0.065,
               ease: "back.out(1.4)",
             },
-            isMobileTiles ? 1.12 : 1.22
+            isMobileTiles ? 1.12 : 1.22,
           );
         }
         if (outerActions?.length) {
           tl.fromTo(
             outerActions,
             { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" },
-            1.58
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.4,
+              stagger: 0.06,
+              ease: "power2.out",
+            },
+            1.58,
           );
         }
       }, rootRef);
@@ -570,12 +912,25 @@ export function ScrollExperience({
     const quill = quillRef.current;
     if (!stageBox) return;
 
-    const line1Chars = Array.from(stageBox.querySelectorAll<HTMLElement>("[data-qline='1']"));
-    const line2Chars = Array.from(stageBox.querySelectorAll<HTMLElement>("[data-qline='2']"));
+    const line1Chars = Array.from(
+      stageBox.querySelectorAll<HTMLElement>("[data-qline='1']"),
+    );
+    const line2Chars = Array.from(
+      stageBox.querySelectorAll<HTMLElement>("[data-qline='2']"),
+    );
 
     if (prefersReduced) {
-      gsap.set([storyMetaRef.current, storyHintRef.current], { opacity: 1, y: 0 });
-      gsap.set([...line1Chars, ...line2Chars], { opacity: 1, y: 0, scale: 1, rotation: 0, clipPath: "none" });
+      gsap.set([storyMetaRef.current, storyHintRef.current], {
+        opacity: 1,
+        y: 0,
+      });
+      gsap.set([...line1Chars, ...line2Chars], {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        rotation: 0,
+        clipPath: "none",
+      });
       if (quill) gsap.set(quill, { opacity: 0 });
       return;
     }
@@ -605,15 +960,31 @@ export function ScrollExperience({
       const tl = gsap.timeline();
       quillTlRef.current = tl;
 
-      tl.to(storyMetaRef.current, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 0);
+      tl.to(
+        storyMetaRef.current,
+        { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" },
+        0,
+      );
 
       const startPos = line1Positions[0];
       if (quill && startPos) {
-        gsap.set(quill, { x: startPos.x - 18, y: startPos.y - 26, opacity: 0, rotation: -18 });
+        gsap.set(quill, {
+          x: startPos.x - 18,
+          y: startPos.y - 26,
+          opacity: 0,
+          rotation: -18,
+        });
         tl.to(
           quill,
-          { x: startPos.x - 6, y: startPos.y, opacity: 1, rotation: -10, duration: 0.28, ease: "power2.out" },
-          0.18
+          {
+            x: startPos.x - 6,
+            y: startPos.y,
+            opacity: 1,
+            rotation: -10,
+            duration: 0.28,
+            ease: "power2.out",
+          },
+          0.18,
         );
       }
 
@@ -621,7 +992,8 @@ export function ScrollExperience({
       let cursorTime = 0.44;
       line1Chars.forEach((charEl, idx) => {
         const ch = charEl.textContent || "";
-        const stepDur = ch === " " ? 0.022 : ch === "," || ch === "." ? 0.085 : 0.044;
+        const stepDur =
+          ch === " " ? 0.022 : ch === "," || ch === "." ? 0.085 : 0.044;
 
         tl.to(
           charEl,
@@ -633,7 +1005,7 @@ export function ScrollExperience({
             duration: 0.16,
             ease: "power2.out",
           },
-          cursorTime
+          cursorTime,
         );
 
         if (quill && ch !== " ") {
@@ -647,7 +1019,7 @@ export function ScrollExperience({
               duration: stepDur,
               ease: "none",
             },
-            cursorTime
+            cursorTime,
           );
         }
 
@@ -658,11 +1030,21 @@ export function ScrollExperience({
       cursorTime += 0.2;
       const start2 = line2Positions[0];
       if (quill && start2) {
-        tl.to(quill, { y: "-=18", rotation: -22, duration: 0.12, ease: "power1.out" }, cursorTime - 0.18);
         tl.to(
           quill,
-          { x: start2.x - 6, y: start2.y, rotation: -10, duration: 0.26, ease: "power2.inOut" },
-          cursorTime - 0.06
+          { y: "-=18", rotation: -22, duration: 0.12, ease: "power1.out" },
+          cursorTime - 0.18,
+        );
+        tl.to(
+          quill,
+          {
+            x: start2.x - 6,
+            y: start2.y,
+            rotation: -10,
+            duration: 0.26,
+            ease: "power2.inOut",
+          },
+          cursorTime - 0.06,
         );
         cursorTime += 0.22;
       }
@@ -670,7 +1052,8 @@ export function ScrollExperience({
       // Write Line 2 live on the spot
       line2Chars.forEach((charEl, idx) => {
         const ch = charEl.textContent || "";
-        const stepDur = ch === " " ? 0.018 : ch === "·" || ch === "." ? 0.07 : 0.035;
+        const stepDur =
+          ch === " " ? 0.018 : ch === "·" || ch === "." ? 0.07 : 0.035;
 
         tl.to(
           charEl,
@@ -682,7 +1065,7 @@ export function ScrollExperience({
             duration: 0.14,
             ease: "power2.out",
           },
-          cursorTime
+          cursorTime,
         );
 
         if (quill && ch !== " ") {
@@ -696,7 +1079,7 @@ export function ScrollExperience({
               duration: stepDur,
               ease: "none",
             },
-            cursorTime
+            cursorTime,
           );
         }
 
@@ -707,14 +1090,21 @@ export function ScrollExperience({
       if (quill) {
         tl.to(
           quill,
-          { x: "+=26", y: "-=34", rotation: -28, opacity: 0, duration: 0.48, ease: "power2.in" },
-          cursorTime + 0.08
+          {
+            x: "+=26",
+            y: "-=34",
+            rotation: -28,
+            opacity: 0,
+            duration: 0.48,
+            ease: "power2.in",
+          },
+          cursorTime + 0.08,
         );
       }
       tl.to(
         storyHintRef.current,
         { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
-        cursorTime - 0.12
+        cursorTime - 0.12,
       );
     }, rootRef);
 
@@ -726,12 +1116,16 @@ export function ScrollExperience({
     if (stage !== "invitation") return;
     if (isDesktop && desktopSheetRef.current) {
       desktopSheetRef.current.style.clipPath = "none";
-      if (leftRollerRef.current) leftRollerRef.current.style.transform = "translate3d(0px, 0px, 0px)";
-      if (rightRollerRef.current) rightRollerRef.current.style.transform = "translate3d(0px, 0px, 0px)";
+      if (leftRollerRef.current)
+        leftRollerRef.current.style.transform = "translate3d(0px, 0px, 0px)";
+      if (rightRollerRef.current)
+        rightRollerRef.current.style.transform = "translate3d(0px, 0px, 0px)";
     } else if (!isDesktop && mobileSheetRef.current) {
       mobileSheetRef.current.style.clipPath = "none";
-      if (topRollerRef.current) topRollerRef.current.style.transform = "translate3d(0px, 0px, 0px)";
-      if (bottomRollerRef.current) bottomRollerRef.current.style.transform = "translate3d(0px, 0px, 0px)";
+      if (topRollerRef.current)
+        topRollerRef.current.style.transform = "translate3d(0px, 0px, 0px)";
+      if (bottomRollerRef.current)
+        bottomRollerRef.current.style.transform = "translate3d(0px, 0px, 0px)";
     }
   }, [stage, isDesktop]);
 
@@ -747,6 +1141,7 @@ export function ScrollExperience({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    unlockSharedAudio();
     if (soundEnabled) playSealTap();
 
     try {
@@ -769,10 +1164,18 @@ export function ScrollExperience({
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         const useDesktop = window.matchMedia("(min-width: 768px)").matches;
-        const sheet = useDesktop ? desktopSheetRef.current : mobileSheetRef.current;
-        const unrollWrap = useDesktop ? desktopUnrollRef.current : mobileUnrollRef.current;
-        const rollerA = useDesktop ? leftRollerRef.current : topRollerRef.current;
-        const rollerB = useDesktop ? rightRollerRef.current : bottomRollerRef.current;
+        const sheet = useDesktop
+          ? desktopSheetRef.current
+          : mobileSheetRef.current;
+        const unrollWrap = useDesktop
+          ? desktopUnrollRef.current
+          : mobileUnrollRef.current;
+        const rollerA = useDesktop
+          ? leftRollerRef.current
+          : topRollerRef.current;
+        const rollerB = useDesktop
+          ? rightRollerRef.current
+          : bottomRollerRef.current;
 
         if (!sheet || !unrollWrap || !rollerA || !rollerB) {
           setStage("invitation");
@@ -816,45 +1219,93 @@ export function ScrollExperience({
           tl.fromTo(
             sealBtnRef.current,
             { xPercent: -50, yPercent: -50, scale: 1 },
-            { xPercent: -50, yPercent: -50, scale: 0.89, duration: 0.16, ease: "power2.in" },
-            0
+            {
+              xPercent: -50,
+              yPercent: -50,
+              scale: 0.89,
+              duration: 0.16,
+              ease: "power2.in",
+            },
+            0,
           );
         }
 
         // Release petals & chime as wax pops off
-        tl.call(() => {
-          setShowPetals(true);
-          if (soundEnabled) playScrollOpenChime();
-        }, undefined, 0.16);
+        tl.call(
+          () => {
+            setShowPetals(true);
+            if (soundEnabled) playScrollOpenChime();
+          },
+          undefined,
+          0.16,
+        );
 
         // 2. Wax seal pops OUT toward camera, cracks cleanly down the middle & tumbles down!
         if (sealLeftRef.current) {
           tl.to(
             sealLeftRef.current,
-            { x: -18, y: -22, scale: 1.16, rotation: -12, duration: 0.16, ease: "power2.out" },
-            0.16
+            {
+              x: -18,
+              y: -22,
+              scale: 1.16,
+              rotation: -12,
+              duration: 0.16,
+              ease: "power2.out",
+            },
+            0.16,
           ).to(
             sealLeftRef.current,
-            { x: -92, y: 230, scale: 0.9, rotation: -48, opacity: 0, duration: 0.44, ease: "power2.in" },
-            0.32
+            {
+              x: -92,
+              y: 230,
+              scale: 0.9,
+              rotation: -48,
+              opacity: 0,
+              duration: 0.44,
+              ease: "power2.in",
+            },
+            0.32,
           );
         }
         if (sealRightRef.current) {
           tl.to(
             sealRightRef.current,
-            { x: 18, y: -20, scale: 1.16, rotation: 14, duration: 0.16, ease: "power2.out" },
-            0.16
+            {
+              x: 18,
+              y: -20,
+              scale: 1.16,
+              rotation: 14,
+              duration: 0.16,
+              ease: "power2.out",
+            },
+            0.16,
           ).to(
             sealRightRef.current,
-            { x: 96, y: 245, scale: 0.9, rotation: 52, opacity: 0, duration: 0.46, ease: "power2.in" },
-            0.32
+            {
+              x: 96,
+              y: 245,
+              scale: 0.9,
+              rotation: 52,
+              opacity: 0,
+              duration: 0.46,
+              ease: "power2.in",
+            },
+            0.32,
           );
         }
         if (sealPromptRef.current) {
-          tl.to(sealPromptRef.current, { opacity: 0, y: 12, duration: 0.2 }, 0.16);
+          tl.to(
+            sealPromptRef.current,
+            { opacity: 0, y: 12, duration: 0.2 },
+            0.16,
+          );
         }
         if (dropShadowRef.current) {
-          tl.to(dropShadowRef.current, { opacity: 0, scaleX: 0.5, duration: 0.34, ease: "power2.out" }, 0.38);
+          tl.to(
+            dropShadowRef.current,
+            { opacity: 0, scaleX: 0.5, duration: 0.34, ease: "power2.out" },
+            0.38,
+          );
         }
 
         if (useDesktop) {
@@ -868,14 +1319,22 @@ export function ScrollExperience({
                 duration: 0.68,
                 ease: "power3.inOut",
               },
-              0.42
+              0.42,
             );
           }
 
           // 4. Seamless velvet crossfade AT exact vertical 90° angle directly into the twin thick vertical poles!
-          tl.to(unrollWrap, { opacity: 1, duration: 0.22, ease: "power1.inOut" }, 1.02);
+          tl.to(
+            unrollWrap,
+            { opacity: 1, duration: 0.22, ease: "power1.inOut" },
+            1.02,
+          );
           if (sealedWrapRef.current) {
-            tl.to(sealedWrapRef.current, { opacity: 0, duration: 0.22, ease: "power1.inOut" }, 1.02);
+            tl.to(
+              sealedWrapRef.current,
+              { opacity: 0, duration: 0.22, ease: "power1.inOut" },
+              1.02,
+            );
           }
 
           // 5. Twin vertical poles slide smoothly apart left & right unveiling the painted panorama!
@@ -887,7 +1346,7 @@ export function ScrollExperience({
               ease: "power3.inOut",
               onUpdate: () => applyProgress(proxy.p),
             },
-            1.14
+            1.14,
           );
         } else {
           // Mobile: scroll stays horizontal, subtle lift -> crossfades straight into twin thick horizontal poles -> opens vertically
@@ -895,12 +1354,20 @@ export function ScrollExperience({
             tl.to(
               sealedWrapRef.current,
               { scale: 1.06, duration: 0.3, ease: "power2.out" },
-              0.4
+              0.4,
             );
           }
-          tl.to(unrollWrap, { opacity: 1, duration: 0.22, ease: "power1.inOut" }, 0.62);
+          tl.to(
+            unrollWrap,
+            { opacity: 1, duration: 0.22, ease: "power1.inOut" },
+            0.62,
+          );
           if (sealedWrapRef.current) {
-            tl.to(sealedWrapRef.current, { opacity: 0, duration: 0.22, ease: "power1.inOut" }, 0.62);
+            tl.to(
+              sealedWrapRef.current,
+              { opacity: 0, duration: 0.22, ease: "power1.inOut" },
+              0.62,
+            );
           }
           tl.to(
             proxy,
@@ -910,7 +1377,7 @@ export function ScrollExperience({
               ease: "power3.inOut",
               onUpdate: () => applyProgress(proxy.p),
             },
-            0.76
+            0.76,
           );
         }
       });
@@ -954,10 +1421,26 @@ export function ScrollExperience({
         const vw = window.innerWidth;
         const cylW = curlCylinderRef.current.offsetWidth || 112;
         gsap.set(curlCylinderRef.current, { opacity: 1, x: vw });
-        tl.to(curlCylinderRef.current, { x: -cylW - 24, duration: 1.15, ease: "power3.inOut" }, 0);
-        tl.to(curlLayerRef.current, { clipPath: "inset(0% 100% 0% 0%)", duration: 1.15, ease: "power3.inOut" }, 0);
+        tl.to(
+          curlCylinderRef.current,
+          { x: -cylW - 24, duration: 1.15, ease: "power3.inOut" },
+          0,
+        );
+        tl.to(
+          curlLayerRef.current,
+          {
+            clipPath: "inset(0% 100% 0% 0%)",
+            duration: 1.15,
+            ease: "power3.inOut",
+          },
+          0,
+        );
       } else {
-        tl.to(rootRef.current, { opacity: 0, duration: 0.65, ease: "power2.inOut" });
+        tl.to(rootRef.current, {
+          opacity: 0,
+          duration: 0.65,
+          ease: "power2.inOut",
+        });
       }
     }, rootRef);
 
@@ -967,7 +1450,12 @@ export function ScrollExperience({
   // Smooth scroll-driven ink-lift exit -> next live-written chapter
   const transitionToStoryStep = useCallback(
     (target: 0 | 1 | 2, direction: "down" | "up" = "down") => {
-      if (stage !== "invitation" || wheelLockRef.current || target === storyStep) return;
+      if (
+        stage !== "invitation" ||
+        wheelLockRef.current ||
+        target === storyStep
+      )
+        return;
       wheelLockRef.current = true;
       quillTlRef.current?.kill();
 
@@ -984,9 +1472,14 @@ export function ScrollExperience({
       }
 
       const driftY = direction === "down" ? -18 : 18;
-      const targets = [storyMetaRef.current, storyStageBoxRef.current, storyHintRef.current].filter(Boolean);
+      const targets = [
+        storyMetaRef.current,
+        storyStageBoxRef.current,
+        storyHintRef.current,
+      ].filter(Boolean);
 
-      if (quillRef.current) gsap.to(quillRef.current, { opacity: 0, duration: 0.16 });
+      if (quillRef.current)
+        gsap.to(quillRef.current, { opacity: 0, duration: 0.16 });
       gsap.to(targets, {
         opacity: 0,
         y: driftY,
@@ -1003,12 +1496,18 @@ export function ScrollExperience({
         },
       });
     },
-    [stage, storyStep]
+    [stage, storyStep],
   );
 
   const advanceStory = useCallback(() => {
-    if (stage !== "invitation" || wheelLockRef.current || glimpseState !== "idle") return;
+    if (
+      stage !== "invitation" ||
+      wheelLockRef.current ||
+      glimpseState !== "idle"
+    )
+      return;
     if (storyStep === 0) {
+      unlockSharedAudio();
       if (soundEnabled) playSealTap();
       transitionToStoryStep(1, "down");
     } else if (storyStep === 1) {
@@ -1021,10 +1520,24 @@ export function ScrollExperience({
       }, 650);
       handleEnterSite();
     }
-  }, [stage, storyStep, glimpseState, soundEnabled, comingSoonOnly, transitionToStoryStep, handleEnterSite]);
+  }, [
+    stage,
+    storyStep,
+    glimpseState,
+    soundEnabled,
+    comingSoonOnly,
+    transitionToStoryStep,
+    handleEnterSite,
+  ]);
 
   const retreatStory = useCallback(() => {
-    if (stage !== "invitation" || wheelLockRef.current || storyStep === 0 || glimpseState !== "idle") return;
+    if (
+      stage !== "invitation" ||
+      wheelLockRef.current ||
+      storyStep === 0 ||
+      glimpseState !== "idle"
+    )
+      return;
     transitionToStoryStep(storyStep === 2 ? 1 : 0, "up");
   }, [stage, storyStep, glimpseState, transitionToStoryStep]);
 
@@ -1042,7 +1555,10 @@ export function ScrollExperience({
             setGlimpseLoadedMap((prev) => ({ ...prev, [photoId]: true }));
           }
           if (typeof img.decode === "function") {
-            img.decode().catch(() => {}).finally(() => resolve());
+            img
+              .decode()
+              .catch(() => {})
+              .finally(() => resolve());
           } else {
             resolve();
           }
@@ -1075,12 +1591,14 @@ export function ScrollExperience({
 
   // Roll Coming Soon scroll SHUT -> wait for Glimpse assets -> unroll Glimpse scroll OPEN!
   const handleOpenGlimpse = useCallback(() => {
-    if (stage !== "invitation" || storyStep !== 2 || glimpseState !== "idle") return;
+    if (stage !== "invitation" || storyStep !== 2 || glimpseState !== "idle")
+      return;
 
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    unlockSharedAudio();
     if (soundEnabled) playSealTap();
     const preloadPromise = preloadGlimpseAssets();
 
@@ -1088,9 +1606,12 @@ export function ScrollExperience({
       preloadPromise.then(() => {
         setGlimpseState("open");
         window.requestAnimationFrame(() => {
-          if (glimpseContentRef.current) gsap.set(glimpseContentRef.current, { opacity: 1 });
-          if (glimpseDesktopSheetRef.current) glimpseDesktopSheetRef.current.style.clipPath = "none";
-          if (glimpseMobileSheetRef.current) glimpseMobileSheetRef.current.style.clipPath = "none";
+          if (glimpseContentRef.current)
+            gsap.set(glimpseContentRef.current, { opacity: 1 });
+          if (glimpseDesktopSheetRef.current)
+            glimpseDesktopSheetRef.current.style.clipPath = "none";
+          if (glimpseMobileSheetRef.current)
+            glimpseMobileSheetRef.current.style.clipPath = "none";
         });
       });
       return;
@@ -1102,9 +1623,13 @@ export function ScrollExperience({
     const useDesktop = window.matchMedia("(min-width: 768px)").matches;
     const sheet = useDesktop ? desktopSheetRef.current : mobileSheetRef.current;
     const rollerA = useDesktop ? leftRollerRef.current : topRollerRef.current;
-    const rollerB = useDesktop ? rightRollerRef.current : bottomRollerRef.current;
+    const rollerB = useDesktop
+      ? rightRollerRef.current
+      : bottomRollerRef.current;
     const outerParts = Array.from(
-      rootRef.current?.querySelectorAll<HTMLElement>("[data-reveal='crown'], [data-reveal='medallion'], [data-reveal='actions']") || []
+      rootRef.current?.querySelectorAll<HTMLElement>(
+        "[data-reveal='crown'], [data-reveal='medallion'], [data-reveal='actions']",
+      ) || [],
     );
 
     const finishCloseAndOpenGlimpse = () => {
@@ -1112,25 +1637,35 @@ export function ScrollExperience({
       const closedAt = performance.now();
 
       preloadPromise.then(() => {
-        const waitMs = Math.max(0, 260 - (performance.now() - closedAt));
+        const waitMs = Math.max(0, 120 - (performance.now() - closedAt));
         window.setTimeout(() => {
           if (soundEnabled) playScrollOpenChime();
           setGlimpseState("open");
 
           window.requestAnimationFrame(() => {
             window.requestAnimationFrame(() => {
-              const wideGlimpse = window.matchMedia("(min-width: 1024px)").matches;
+              const wideGlimpse = window.matchMedia(
+                "(min-width: 1024px)",
+              ).matches;
               const gContent = glimpseContentRef.current;
-              const gSheet = wideGlimpse ? glimpseDesktopSheetRef.current : glimpseMobileSheetRef.current;
-              const gRollerA = wideGlimpse ? glimpseLeftRollerRef.current : glimpseTopRollerRef.current;
-              const gRollerB = wideGlimpse ? glimpseRightRollerRef.current : glimpseBottomRollerRef.current;
+              const gSheet = wideGlimpse
+                ? glimpseDesktopSheetRef.current
+                : glimpseMobileSheetRef.current;
+              const gRollerA = wideGlimpse
+                ? glimpseLeftRollerRef.current
+                : glimpseTopRollerRef.current;
+              const gRollerB = wideGlimpse
+                ? glimpseRightRollerRef.current
+                : glimpseBottomRollerRef.current;
 
               if (!gContent || !gSheet || !gRollerA || !gRollerB) return;
 
               gsap.set(gContent, { opacity: 0 });
+              gSheet.style.willChange = "clip-path";
               const openTl = gsap.timeline({
                 onComplete: () => {
                   gSheet.style.clipPath = "none";
+                  gSheet.style.willChange = "auto";
                   gRollerA.style.transform = "translate3d(0px, 0px, 0px)";
                   gRollerB.style.transform = "translate3d(0px, 0px, 0px)";
                 },
@@ -1138,69 +1673,125 @@ export function ScrollExperience({
               glimpseTlRef.current = openTl;
 
               // Helper for buttery GPU-only staggered entrance overlapping the scroll unroll
-              const addGlimpseStagger = (tl: gsap.core.Timeline, baseTime: number) => {
+              const addGlimpseStagger = (
+                tl: gsap.core.Timeline,
+                baseTime: number,
+              ) => {
                 const scopeEl = rootRef.current;
                 if (!scopeEl) return;
 
-                const controls = scopeEl.querySelector("[data-g-reveal='controls']");
+                const controls = scopeEl.querySelector(
+                  "[data-g-reveal='controls']",
+                );
                 const gLogo = scopeEl.querySelector("[data-g-reveal='logo']");
-                const gHeaders = scopeEl.querySelectorAll("[data-g-reveal='header']");
-                const gPlaque = scopeEl.querySelector("[data-g-reveal='plaque']");
-                const gLower = scopeEl.querySelectorAll("[data-g-reveal='lower']");
-                const gCards = scopeEl.querySelectorAll("[data-g-reveal='card']");
+                const gHeaders = scopeEl.querySelectorAll(
+                  "[data-g-reveal='header']",
+                );
+                const gPlaque = scopeEl.querySelector(
+                  "[data-g-reveal='plaque']",
+                );
+                const gLower = scopeEl.querySelectorAll(
+                  "[data-g-reveal='lower']",
+                );
+                const gCards = scopeEl.querySelectorAll(
+                  "[data-g-reveal='card']",
+                );
 
                 if (controls) {
                   tl.fromTo(
                     controls,
                     { opacity: 0, y: -12 },
-                    { opacity: 1, y: 0, duration: 0.42, ease: "power2.out", clearProps: "transform,willChange" },
-                    baseTime
+                    {
+                      opacity: 1,
+                      y: 0,
+                      duration: 0.42,
+                      ease: "power2.out",
+                      clearProps: "transform,willChange",
+                    },
+                    baseTime,
                   );
                 }
                 if (gLogo) {
                   tl.fromTo(
                     gLogo,
                     { opacity: 0, y: -18, scale: 0.76 },
-                    { opacity: 1, y: 0, scale: 1, duration: 0.56, ease: "back.out(1.6)", clearProps: "transform,willChange" },
-                    baseTime + 0.06
+                    {
+                      opacity: 1,
+                      y: 0,
+                      scale: 1,
+                      duration: 0.56,
+                      ease: "back.out(1.6)",
+                      clearProps: "transform,willChange",
+                    },
+                    baseTime + 0.06,
                   );
                 }
                 if (gHeaders.length) {
                   tl.fromTo(
                     gHeaders,
                     { opacity: 0, y: 12 },
-                    { opacity: 1, y: 0, duration: 0.42, stagger: 0.06, ease: "power2.out", clearProps: "transform,willChange" },
-                    baseTime + 0.14
+                    {
+                      opacity: 1,
+                      y: 0,
+                      duration: 0.42,
+                      stagger: 0.06,
+                      ease: "power2.out",
+                      clearProps: "transform,willChange",
+                    },
+                    baseTime + 0.14,
                   );
                 }
                 if (gPlaque) {
                   tl.fromTo(
                     gPlaque,
                     { opacity: 0, scaleX: 0.88, scaleY: 0.96 },
-                    { opacity: 1, scaleX: 1, scaleY: 1, duration: 0.48, ease: "power3.out", clearProps: "transform,willChange" },
-                    baseTime + 0.24
+                    {
+                      opacity: 1,
+                      scaleX: 1,
+                      scaleY: 1,
+                      duration: 0.48,
+                      ease: "power3.out",
+                      clearProps: "transform,willChange",
+                    },
+                    baseTime + 0.24,
                   );
                 }
                 if (gLower.length) {
                   tl.fromTo(
                     gLower,
                     { opacity: 0, y: 12 },
-                    { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out", clearProps: "transform,willChange" },
-                    baseTime + 0.34
+                    {
+                      opacity: 1,
+                      y: 0,
+                      duration: 0.4,
+                      stagger: 0.06,
+                      ease: "power2.out",
+                      clearProps: "transform,willChange",
+                    },
+                    baseTime + 0.34,
                   );
                 }
                 if (gCards.length) {
                   tl.fromTo(
                     gCards,
                     { opacity: 0, y: 16, scale: 0.92 },
-                    { opacity: 1, y: 0, scale: 1, duration: 0.44, stagger: 0.06, ease: "back.out(1.45)", clearProps: "transform,willChange" },
-                    baseTime + 0.42
+                    {
+                      opacity: 1,
+                      y: 0,
+                      scale: 1,
+                      duration: 0.44,
+                      stagger: 0.06,
+                      ease: "back.out(1.45)",
+                      clearProps: "transform,willChange",
+                    },
+                    baseTime + 0.42,
                   );
                 }
               };
 
               if (wideGlimpse) {
-                const w = gSheet.getBoundingClientRect().width || window.innerWidth;
+                const w =
+                  gSheet.getBoundingClientRect().width || window.innerWidth;
                 const rollerTravel = w * 0.386;
                 const applyOpen = (p: number) => {
                   const tx = rollerTravel * (1 - p);
@@ -1212,18 +1803,22 @@ export function ScrollExperience({
                 applyOpen(0);
                 const proxy = { p: 0 };
                 openTl
-                  .to(gContent, { opacity: 1, duration: 0.28, ease: "power2.out" }, 0)
+                  .to(
+                    gContent,
+                    { opacity: 1, duration: 0.24, ease: "power2.out" },
+                    0,
+                  )
                   .to(
                     proxy,
                     {
                       p: 1,
-                      duration: 0.94,
-                      ease: "power3.inOut",
+                      duration: 0.78,
+                      ease: "power3.out",
                       onUpdate: () => applyOpen(proxy.p),
                     },
-                    0.08
+                    0.04,
                   );
-                addGlimpseStagger(openTl, 0.34);
+                addGlimpseStagger(openTl, 0.24);
               } else {
                 const halfH = Math.max(gSheet.offsetHeight / 2, 160);
                 const applyOpenMobile = (p: number) => {
@@ -1236,7 +1831,11 @@ export function ScrollExperience({
                 gsap.set([gRollerA, gRollerB], { opacity: 1 });
                 const proxy = { p: 0 };
                 openTl
-                  .to(gContent, { opacity: 1, duration: 0.26, ease: "power2.out" }, 0)
+                  .to(
+                    gContent,
+                    { opacity: 1, duration: 0.26, ease: "power2.out" },
+                    0,
+                  )
                   .to(
                     proxy,
                     {
@@ -1245,9 +1844,13 @@ export function ScrollExperience({
                       ease: "power3.inOut",
                       onUpdate: () => applyOpenMobile(proxy.p),
                     },
-                    0.06
+                    0.06,
                   )
-                  .to([gRollerA, gRollerB], { opacity: 0, duration: 0.26, ease: "power2.out" }, 0.82);
+                  .to(
+                    [gRollerA, gRollerB],
+                    { opacity: 0, duration: 0.26, ease: "power2.out" },
+                    0.82,
+                  );
                 addGlimpseStagger(openTl, 0.3);
               }
             });
@@ -1283,7 +1886,11 @@ export function ScrollExperience({
     glimpseTlRef.current = tl;
 
     if (inviteContentRef.current) {
-      tl.to(inviteContentRef.current, { opacity: 0, duration: 0.22, ease: "power2.in" }, 0);
+      tl.to(
+        inviteContentRef.current,
+        { opacity: 0, duration: 0.22, ease: "power2.in" },
+        0,
+      );
     }
     if (outerParts.length) {
       tl.to(outerParts, { opacity: 0, duration: 0.2, ease: "power2.in" }, 0);
@@ -1296,13 +1903,14 @@ export function ScrollExperience({
         ease: "power3.inOut",
         onUpdate: () => applyClose(proxy.p),
       },
-      0.1
+      0.1,
     );
   }, [stage, storyStep, glimpseState, soundEnabled, preloadGlimpseAssets]);
 
   // Reverse choreography: roll Glimpse scroll SHUT -> unroll Coming Soon scroll back OPEN!
   const handleCloseGlimpse = useCallback(() => {
     if (glimpseState !== "open") return;
+    unlockSharedAudio();
     if (soundEnabled) playSealTap();
 
     const prefersReduced =
@@ -1312,18 +1920,25 @@ export function ScrollExperience({
     const reopenComingSoon = () => {
       setGlimpseState("returning");
       const useDesktop = window.matchMedia("(min-width: 768px)").matches;
-      const sheet = useDesktop ? desktopSheetRef.current : mobileSheetRef.current;
+      const sheet = useDesktop
+        ? desktopSheetRef.current
+        : mobileSheetRef.current;
       const rollerA = useDesktop ? leftRollerRef.current : topRollerRef.current;
-      const rollerB = useDesktop ? rightRollerRef.current : bottomRollerRef.current;
+      const rollerB = useDesktop
+        ? rightRollerRef.current
+        : bottomRollerRef.current;
       const outerParts = Array.from(
-        rootRef.current?.querySelectorAll<HTMLElement>("[data-reveal='crown'], [data-reveal='medallion'], [data-reveal='actions']") || []
+        rootRef.current?.querySelectorAll<HTMLElement>(
+          "[data-reveal='crown'], [data-reveal='medallion'], [data-reveal='actions']",
+        ) || [],
       );
 
       if (prefersReduced || !sheet || !rollerA || !rollerB) {
         if (sheet) sheet.style.clipPath = "none";
         if (rollerA) rollerA.style.transform = "translate3d(0px, 0px, 0px)";
         if (rollerB) rollerB.style.transform = "translate3d(0px, 0px, 0px)";
-        if (inviteContentRef.current) gsap.set(inviteContentRef.current, { opacity: 1 });
+        if (inviteContentRef.current)
+          gsap.set(inviteContentRef.current, { opacity: 1 });
         if (outerParts.length) gsap.set(outerParts, { opacity: 1 });
         setGlimpseState("idle");
         return;
@@ -1364,13 +1979,21 @@ export function ScrollExperience({
           ease: "power3.inOut",
           onUpdate: () => applyOpen(proxy.p),
         },
-        0
+        0,
       );
       if (inviteContentRef.current) {
-        tl.to(inviteContentRef.current, { opacity: 1, duration: 0.36, ease: "power2.out" }, 0.48);
+        tl.to(
+          inviteContentRef.current,
+          { opacity: 1, duration: 0.36, ease: "power2.out" },
+          0.48,
+        );
       }
       if (outerParts.length) {
-        tl.to(outerParts, { opacity: 1, duration: 0.34, ease: "power2.out" }, 0.56);
+        tl.to(
+          outerParts,
+          { opacity: 1, duration: 0.34, ease: "power2.out" },
+          0.56,
+        );
       }
     };
 
@@ -1382,9 +2005,15 @@ export function ScrollExperience({
     glimpseTlRef.current?.kill();
     const wideGlimpse = window.matchMedia("(min-width: 1024px)").matches;
     const gContent = glimpseContentRef.current;
-    const gSheet = wideGlimpse ? glimpseDesktopSheetRef.current : glimpseMobileSheetRef.current;
-    const gRollerA = wideGlimpse ? glimpseLeftRollerRef.current : glimpseTopRollerRef.current;
-    const gRollerB = wideGlimpse ? glimpseRightRollerRef.current : glimpseBottomRollerRef.current;
+    const gSheet = wideGlimpse
+      ? glimpseDesktopSheetRef.current
+      : glimpseMobileSheetRef.current;
+    const gRollerA = wideGlimpse
+      ? glimpseLeftRollerRef.current
+      : glimpseTopRollerRef.current;
+    const gRollerB = wideGlimpse
+      ? glimpseRightRollerRef.current
+      : glimpseBottomRollerRef.current;
 
     if (!gContent || !gSheet || !gRollerA || !gRollerB) {
       reopenComingSoon();
@@ -1414,7 +2043,7 @@ export function ScrollExperience({
             ease: "power3.inOut",
             onUpdate: () => applyCloseG(proxy.p),
           },
-          0
+          0,
         )
         .to(gContent, { opacity: 0, duration: 0.24, ease: "power2.in" }, 0.46);
     } else {
@@ -1437,7 +2066,7 @@ export function ScrollExperience({
             ease: "power3.inOut",
             onUpdate: () => applyCloseMobile(proxy.p),
           },
-          0
+          0,
         )
         .to(gContent, { opacity: 0, duration: 0.22, ease: "power2.in" }, 0.42);
     }
@@ -1454,7 +2083,9 @@ export function ScrollExperience({
     };
     const onTouchEnd = (e: TouchEvent) => {
       if (touchStartYRef.current === null) return;
-      const delta = touchStartYRef.current - (e.changedTouches[0]?.clientY ?? touchStartYRef.current);
+      const delta =
+        touchStartYRef.current -
+        (e.changedTouches[0]?.clientY ?? touchStartYRef.current);
       touchStartYRef.current = null;
       if (delta > 34) advanceStory();
       else if (delta < -34) retreatStory();
@@ -1477,21 +2108,29 @@ export function ScrollExperience({
   }, [stage, glimpseState, advanceStory, retreatStory]);
 
   const handleShare = () => {
-    const url = typeof window !== "undefined" ? window.location.origin : EVENT_CONFIG.siteUrl;
-    const text = `You are cordially invited to Hackothsava 2027 (Jan 22 – 24, 2027 at SMVITM, Udupi)! Unseal the invitation: ${url}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    const url =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : EVENT_CONFIG.siteUrl;
+    const text = `You are cordially invited to Hackotsava 2027 (Mar 12 – 13, 2027 at SMVITM, Udupi)! Unseal the invitation: ${url}`;
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   if (stage === "done") return null;
 
-  const isUnrollingOrLater = stage === "unrolling" || stage === "invitation" || stage === "entering";
+  const isUnrollingOrLater =
+    stage === "unrolling" || stage === "invitation" || stage === "entering";
 
   return (
     <div
       ref={rootRef}
       className="fixed inset-0 z-40 overflow-hidden select-none"
       role="region"
-      aria-label="Hackothsava 2027 Scroll Invitation"
+      aria-label="Hackotsava 2027 Scroll Invitation"
     >
       {/* Exact organic scalloped molten-wax clipPath & temple-arch royal scroll clipPath */}
       <svg width="0" height="0" className="absolute" aria-hidden="true">
@@ -1511,7 +2150,10 @@ export function ScrollExperience({
         style={{ clipPath: "inset(0% 0% 0% 0%)" }}
         className="absolute inset-0 maroon-stage overflow-hidden"
       >
-        <div className="absolute inset-0 paper-grain-overlay opacity-45" aria-hidden="true" />
+        <div
+          className="absolute inset-0 paper-grain-overlay opacity-45"
+          aria-hidden="true"
+        />
         {/* Crisp antique-gold Coastal Karnataka pen-and-ink etching backdrop (paused when Glimpse covers screen) */}
         <MaroonEtchingBackdrop
           showCompass={preloaderDone || stage !== "sealed"}
@@ -1522,7 +2164,21 @@ export function ScrollExperience({
           className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[72vh] w-[88vw] max-w-5xl rounded-full bg-[radial-gradient(circle,rgba(222,169,117,0.1)_0%,rgba(138,61,5,0.03)_46%,transparent_72%)]"
         />
 
-        {/* Clean top bar removed for now per user request — pure uninterrupted scroll stage */}
+        {/* Host institution crest badge — top-left corner on tablet/desktop only (mobile renders SMVITM inline inside the scroll beside the Hackotsava crest) */}
+        {preloaderDone && glimpseState !== "open" && (
+          <div className="pointer-events-none hidden md:block fixed top-3.5 left-4 lg:top-4 lg:left-5 z-[35]">
+            <div
+              title="SMVITM, Udupi"
+              className="pointer-events-auto flex h-[clamp(56px,6vw,78px)] w-[clamp(56px,6vw,78px)] items-center justify-center rounded-[clamp(12px,1.2vw,16px)] border-[1.5px] border-[#EAB874]/85 bg-[#FCEBC8]/95 p-[clamp(7px,0.7vw,10px)] shadow-[0_8px_22px_rgba(12,2,2,0.5),inset_0_1px_0_rgba(255,250,235,0.9)] transition-transform duration-300 hover:scale-105"
+            >
+              <img
+                src="/assets/smvitm-logo.png"
+                alt="SMVITM, Udupi"
+                className="h-full w-full object-contain select-none"
+              />
+            </div>
+          </div>
+        )}
 
         {/* Gold dust & marigold petals burst on wax seal pop */}
         {showPetals && (
@@ -1551,12 +2207,22 @@ export function ScrollExperience({
           </div>
         )}
 
-        {/* Editorial Royal Loading Curtain — tracks real decode progress, then dissolves straight into the falling scroll! */}
-        {stage === "sealed" && !preloaderDone && (
-          <RoyalPreloader
-            progress={loadProgress}
-            ready={assetsReady}
-            onComplete={() => setPreloaderDone(true)}
+        {/* Dark veil for the single hydration frame before sessionStorage decides intro vs scroll */}
+        {stage === "sealed" && !introResolved && (
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-[70] bg-[#160304]"
+          />
+        )}
+
+        {/* Cinematic Movie-Theatre Intro (once per session, replaces loading screen, hands off seamlessly to sealed scroll!) */}
+        {stage === "sealed" && introResolved && showIntro && (
+          <CinematicIntro
+            onRevealBehind={() => setPreloaderDone(true)}
+            onComplete={() => {
+              setPreloaderDone(true);
+              setShowIntro(false);
+            }}
           />
         )}
 
@@ -1566,7 +2232,10 @@ export function ScrollExperience({
             <div className="relative w-full max-w-[780px] flex flex-col items-center">
               <div
                 ref={sealedWrapRef}
-                style={{ opacity: hasDropped ? 1 : 0, transformOrigin: "50% 47%" }}
+                style={{
+                  opacity: hasDropped ? 1 : 0,
+                  transformOrigin: "50% 47%",
+                }}
                 className="relative w-full flex justify-center will-change-transform"
               >
                 {/* Wider inner frame on mobile (~136% width -> fills ~92% phone screen cleanly because scroll sits inside middle 66% of 16:9 image!) */}
@@ -1581,7 +2250,7 @@ export function ScrollExperience({
                   <img
                     src="/assets/scroll-closed.jpg"
                     alt="Rolled parchment invitation scroll tied with a golden cord"
-                    className="w-full h-full object-contain select-none pointer-events-none brightness-[1.09] contrast-[1.07] saturate-[1.08]"
+                    className="w-full h-full object-contain select-none pointer-events-none brightness-[1.15] contrast-[1.1] saturate-[1.16]"
                     style={{
                       maskImage:
                         "radial-gradient(ellipse 66% 64% at 50% 50%, black 40%, transparent 80%)",
@@ -1608,9 +2277,11 @@ export function ScrollExperience({
                       handleUnseal();
                     }}
                     disabled={!assetsReady || !hasDropped || stage !== "sealed"}
-                    aria-label="Click or tap the red seal to open the Hackothsava 2027 invitation"
+                    aria-label="Click or tap the red seal to open the Hackotsava 2027 invitation"
                     className={`pointer-events-auto group absolute left-1/2 top-[47%] w-[28.5%] sm:w-[26.5%] aspect-square rounded-full focus-visible:outline-[#F2D8B3] cursor-pointer ${
-                      stage === "sealed" && hasDropped ? "animate-seal-pulse" : ""
+                      stage === "sealed" && hasDropped
+                        ? "animate-seal-pulse"
+                        : ""
                     }`}
                     style={{ transform: "translate(-50%, -50%)" }}
                   >
@@ -1657,7 +2328,7 @@ export function ScrollExperience({
               className="mt-8 sm:mt-9 flex flex-col items-center gap-2 text-center pointer-events-auto"
             >
               <p className="text-[11px] uppercase tracking-[0.28em] text-[#DEA975]/90 font-bold leading-[1.35]">
-                {guestName ? `For ${guestName}` : "Hackothsava 2027"}
+                {guestName ? `For ${guestName}` : "Hackotsava 2027"}
               </p>
               <div className="flex items-center justify-center gap-2 sm:gap-3">
                 <span aria-hidden="true" className="inline-flex items-center">
@@ -1670,7 +2341,10 @@ export function ScrollExperience({
                   disabled={!assetsReady || !hasDropped || stage !== "sealed"}
                   className="animate-tap-hint inline-flex items-center gap-2 rounded-full border border-[#F0BC72]/80 bg-[#4A0B0A]/95 sm:bg-[#4A0B0A]/85 px-5 sm:px-6 py-2 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.16em] text-[#FFF1D6] leading-[1.3] shadow-[0_0_22px_rgba(232,168,78,0.28),0_8px_18px_rgba(12,2,2,0.55)] sm:backdrop-blur-[2px] hover:border-[#FFE7AD] hover:bg-[#6B1210] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#F4C878] shrink-0" aria-hidden="true" />
+                  <Sparkles
+                    className="w-3.5 h-3.5 text-[#F4C878] shrink-0"
+                    aria-hidden="true"
+                  />
                   <span className="sm:hidden">Tap to Open</span>
                   <span className="hidden sm:inline">Click to Open</span>
                 </button>
@@ -1680,9 +2354,16 @@ export function ScrollExperience({
                 </span>
               </div>
               <p className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.04em] leading-[1.4] text-[#F2D8B3]/85">
-                <ChevronUp className="w-3.5 h-3.5 text-[#EBB970] animate-scroll-bounce shrink-0" aria-hidden="true" />
-                <span className="sm:hidden">Tap the red seal above to unseal</span>
-                <span className="hidden sm:inline">Click the red seal above · or press Enter</span>
+                <ChevronUp
+                  className="w-3.5 h-3.5 text-[#EBB970] animate-scroll-bounce shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="sm:hidden">
+                  Tap the red seal above to unseal
+                </span>
+                <span className="hidden sm:inline">
+                  Click the red seal above · or press Enter
+                </span>
               </p>
             </div>
           </div>
@@ -1690,59 +2371,73 @@ export function ScrollExperience({
 
         {/* ================= STATES 2 & 3: SCALLOPED ROYAL TEMPLE-ARCH DESKTOP SCROLL (>= 768px) ================= */}
         {isUnrollingOrLater && isDesktop && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center px-4 pt-14 pb-20 sm:px-6 lg:px-10">
+          <div className="absolute inset-0 z-20 flex items-center justify-center px-6 pt-[72px] pb-[82px] md:px-10 md:pt-[76px] lg:px-16 lg:pt-[64px] xl:px-24">
             <div
               ref={desktopUnrollRef}
               style={{ opacity: stage === "unrolling" ? 0 : 1 }}
-              className="relative flex items-stretch justify-center w-full max-w-[1220px] h-[min(74dvh,610px)] md:h-[min(70dvh,555px)] lg:h-[min(75dvh,610px)]"
+              className="relative flex items-stretch justify-center w-full max-w-[1220px] h-[min(70dvh,560px)] md:h-[min(68dvh,550px)] lg:h-[min(74dvh,630px)]"
             >
-              {/* Thick carved Left vertical pole */}
+              {/* Thick carved Left vertical pole tucked flush against scalloped arch */}
               <div
                 ref={leftRollerRef}
                 aria-hidden="true"
-                className="relative z-40 -mr-[14px] shrink-0 h-[106%] self-center will-change-transform"
-                style={{ filter: "saturate(1.18) brightness(1.02)" }}
+                className="relative z-40 -mr-[18px] shrink-0 h-[104%] self-center will-change-transform"
               >
                 <ScrollRoller position="left" orientation="vertical" />
               </div>
 
-              {/* Scalloped arch container (outer holds border, crown crest & medallion; inner clips paper!) */}
+              {/* Static golden ambient aura behind scroll (NEVER on the clipPath-animated ref!) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-6 -inset-y-4 rounded-[36px] bg-[radial-gradient(ellipse_at_center,rgba(244,184,88,0.22)_0%,transparent_72%)]"
+              />
+
+              {/* Scalloped arch container (zero filter on clipPath-animated layer -> silky 60fps unroll/close!) */}
               <div
                 ref={desktopSheetRef}
-                style={{ clipPath: stage === "unrolling" ? "inset(0px 50% 0px 50%)" : "none" }}
+                style={{
+                  clipPath:
+                    stage === "unrolling" ? "inset(0px 50% 0px 50%)" : "none",
+                }}
                 className="relative z-20 flex-1 overflow-visible"
               >
-                {/* Inner clipped warm honey-parchment painting matching exact scalloped arch geometry */}
+                {/* Inner clipped radiant sunlit honey-parchment painting matching exact scalloped arch geometry */}
                 <div
-                  className="relative w-full h-full overflow-hidden bg-[#F7E5C4]"
+                  className="relative w-full h-full overflow-hidden bg-[#FCEBC8]"
                   style={{
                     clipPath: "url(#royalArchClip)",
                     WebkitClipPath: "url(#royalArchClip)",
                   }}
                 >
-                  {/* Seamless warm sunlit honey-parchment ceiling filling upper arch cupola behind crest */}
+                  {/* Seamless radiant sunlit honey-gold ceiling filling upper arch cupola behind crest */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[16%] bg-[linear-gradient(180deg,#F1D2A0_0%,#F6DFBA_100%)]"
+                    className="absolute inset-x-0 top-0 h-[16%] bg-[linear-gradient(180deg,#F5CF8B_0%,#FCE8BC_100%)]"
                   />
 
-                  {/* New bespoke warm-toned coastal artwork with corner lotus spandrels & full-width curling teal waves */}
+                  {/* Vivid warm-toned coastal artwork filling the entire arch cleanly (zero blank flat ceiling strip!) */}
                   <img
-                    src={csBgFallback ? "/assets/hero-backdrop.jpg" : "/assets/coming-soon-backdrop.jpg"}
+                    src={
+                      csBgFallback
+                        ? "/assets/hero-backdrop.jpg"
+                        : "/assets/coming-soon-backdrop.jpg"
+                    }
                     alt=""
                     aria-hidden="true"
                     onError={() => setCsBgFallback(true)}
-                    className="absolute inset-x-0 top-[9.2%] bottom-0 w-full h-[90.8%] object-cover object-bottom select-none pointer-events-none"
-                    style={{ filter: "saturate(1.12) contrast(1.05) brightness(0.97) sepia(0.06)" }}
+                    className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none"
+                    style={{
+                      filter: "saturate(1.24) contrast(1.07) brightness(1.06)",
+                    }}
                   />
 
-                  {/* Whisper-soft honey lift only (keeps rich sunlit reference tone instead of chalky white!) */}
+                  {/* Crisp soft sunlit highlight (zero muddy/chalky washout!) */}
                   <div
                     aria-hidden="true"
                     className={`absolute inset-0 transition-opacity duration-500 ${
                       storyStep < 2
-                        ? "bg-[radial-gradient(ellipse_62%_95%_at_50%_46%,rgba(248,228,192,0.82)_0%,rgba(245,220,178,0.58)_58%,rgba(245,220,178,0.16)_100%)]"
-                        : "bg-[radial-gradient(ellipse_44%_62%_at_50%_38%,rgba(249,231,196,0.22)_0%,transparent_80%)]"
+                        ? "bg-[radial-gradient(ellipse_62%_95%_at_50%_46%,rgba(255,239,204,0.72)_0%,rgba(250,224,174,0.44)_58%,rgba(245,216,162,0.1)_100%)]"
+                        : "bg-[radial-gradient(ellipse_48%_60%_at_50%_38%,rgba(255,244,216,0.2)_0%,transparent_76%)]"
                     }`}
                   />
 
@@ -1761,7 +2456,10 @@ export function ScrollExperience({
                         stageBoxRef={storyStageBoxRef}
                         quillRef={quillRef}
                         onSelectStep={(s) =>
-                          transitionToStoryStep(s, s > storyStep ? "down" : "up")
+                          transitionToStoryStep(
+                            s,
+                            s > storyStep ? "down" : "up",
+                          )
                         }
                         wide
                       />
@@ -1771,7 +2469,7 @@ export function ScrollExperience({
                   {stage === "invitation" && storyStep === 2 && (
                     <div
                       ref={inviteContentRef}
-                      className="relative z-20 h-full w-full flex flex-col items-center justify-center text-center px-6 pt-16 pb-12 md:px-8 md:pt-[70px] lg:px-10 lg:pt-[78px] lg:pb-16"
+                      className="relative z-20 h-full w-full flex flex-col items-center justify-center text-center px-6 pt-[48px] pb-[28px] md:px-8 md:pt-[50px] md:pb-[30px] lg:px-10 lg:pt-[54px] lg:pb-[32px]"
                     >
                       <InvitationContent
                         guestName={guestName}
@@ -1789,31 +2487,33 @@ export function ScrollExperience({
                 {/* Hanging swallowtail maroon ribbon pennant with gold </> laurel wreath */}
                 {storyStep === 2 && <RoyalCodePennantRight />}
 
-                {/* Protruding top-center circular Hackothsava crest crown medallion — lifted cleanly ABOVE kicker text! */}
+                {/* Protruding top-center circular Hackotsava crest crown medallion (flex-centered!) */}
                 {storyStep === 2 && (
-                  <div
-                    data-reveal="crown"
-                    className="pointer-events-none absolute -top-11 md:-top-12 lg:-top-14 left-1/2 -translate-x-1/2 z-30 will-change-transform"
-                  >
-                    <span
-                      aria-hidden="true"
-                      data-reveal="crown-glow"
-                      className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,222,148,0.85)_0%,rgba(232,172,96,0.35)_52%,transparent_76%)] opacity-0"
-                    />
-                    <div className="relative h-[86px] w-[86px] md:h-[94px] md:w-[94px] lg:h-[108px] lg:w-[108px] rounded-full overflow-hidden ring-[3.5px] ring-[#EFC072] border-[3px] border-[#520607] bg-[#F7EAD2] shadow-[0_12px_26px_rgba(20,3,3,0.62)]">
-                      {!logoFallback ? (
-                        <img
-                          src="/assets/logo.jpg"
-                          alt="Hackothsava 2027 crest logo"
-                          onError={() => setLogoFallback(true)}
-                          className="w-full h-full object-cover scale-[1.08]"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-[#5C0607] text-[#FBEDD6] font-crest font-bold text-xs">
-                          <span>HACK</span>
-                          <span className="text-[#DEA975]">2027</span>
-                        </div>
-                      )}
+                  <div className="pointer-events-none absolute inset-x-0 -top-[42px] md:-top-[44px] lg:-top-[48px] z-30 flex justify-center">
+                    <div
+                      data-reveal="crown"
+                      className="relative will-change-transform"
+                    >
+                      <span
+                        aria-hidden="true"
+                        data-reveal="crown-glow"
+                        className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,222,148,0.85)_0%,rgba(232,172,96,0.35)_52%,transparent_76%)] opacity-0"
+                      />
+                      <div className="relative h-[80px] w-[80px] md:h-[86px] md:w-[86px] lg:h-[94px] lg:w-[94px] rounded-full overflow-hidden ring-[3.5px] ring-[#EFC072] border-[3px] border-[#520607] bg-[#F7EAD2] shadow-[0_12px_26px_rgba(20,3,3,0.62)]">
+                        {!logoFallback ? (
+                          <img
+                            src="/assets/logo.png"
+                            alt="Hackotsava 2027 crest logo"
+                            onError={() => setLogoFallback(true)}
+                            className="w-full h-full object-cover scale-[1.08]"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-[#5C0607] text-[#FBEDD6] font-crest font-bold text-xs">
+                            <span>HACK</span>
+                            <span className="text-[#DEA975]">2027</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1821,19 +2521,36 @@ export function ScrollExperience({
                 {/* Bottom-center sculpted antique-gold 8-point compass rosette medallion */}
                 <RoyalCompassMedallion />
 
-                {/* Highlighted gold Notify Me CTA + Glimpse scroll button + quiet Share link tucked cleanly below the scroll */}
+                {/* Action bar dropped cleanly BELOW the compass medallion (zero touching!) */}
                 {storyStep === 2 && (
                   <div
                     data-reveal="actions"
-                    className="absolute -bottom-[54px] lg:-bottom-[58px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 lg:gap-3 whitespace-nowrap"
+                    className="absolute -bottom-[62px] lg:-bottom-[68px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 lg:gap-3 whitespace-nowrap"
                   >
+                    {!comingSoonOnly && (
+                      <button
+                        type="button"
+                        onClick={handleEnterSite}
+                        disabled={glimpseState !== "idle"}
+                        className="btn-notify-gold inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs lg:text-sm font-extrabold tracking-wide cursor-pointer disabled:opacity-60"
+                      >
+                        <span>Enter Hackotsava</span>
+                        <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={onOpenNotify}
-                      className="btn-notify-gold inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs lg:text-sm font-extrabold tracking-wide cursor-pointer"
+                      className={
+                        comingSoonOnly
+                          ? "btn-notify-gold inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs lg:text-sm font-extrabold tracking-wide cursor-pointer"
+                          : "inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/95 sm:bg-[#4C0B0A]/85 px-4 py-2 text-xs lg:text-sm font-bold text-[#FFE8BC] sm:backdrop-blur-sm shadow-[0_4px_14px_rgba(12,2,2,0.45)] hover:border-[#FFE7AD] hover:bg-[#6D1311] hover:text-white transition-colors cursor-pointer"
+                      }
                     >
                       <Bell className="w-4 h-4" strokeWidth={2.4} />
-                      <span>Notify Me for Updates</span>
+                      <span>
+                        {comingSoonOnly ? "Notify Me for Updates" : "Notify Me"}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -1856,12 +2573,11 @@ export function ScrollExperience({
                 )}
               </div>
 
-              {/* Thick carved Right vertical pole */}
+              {/* Thick carved Right vertical pole tucked flush against scalloped arch */}
               <div
                 ref={rightRollerRef}
                 aria-hidden="true"
-                className="relative z-40 -ml-[14px] shrink-0 h-[106%] self-center will-change-transform"
-                style={{ filter: "saturate(1.18) brightness(1.02)" }}
+                className="relative z-40 -ml-[18px] shrink-0 h-[104%] self-center will-change-transform"
               >
                 <ScrollRoller position="right" orientation="vertical" />
               </div>
@@ -1887,21 +2603,24 @@ export function ScrollExperience({
 
               <div
                 ref={mobileSheetRef}
-                style={{ clipPath: stage === "unrolling" ? "inset(50% 0px 50% 0px)" : "none" }}
-                className="relative z-20 w-full min-h-[min(54dvh,460px)] max-h-[calc(100dvh-155px)] rounded-[2px] overflow-x-hidden overflow-y-auto overscroll-contain shadow-parchment border-x-2 border-[#B8834B]/70 bg-[#F7E5C4] flex flex-col"
+                style={{
+                  clipPath:
+                    stage === "unrolling" ? "inset(50% 0px 50% 0px)" : "none",
+                }}
+                className="relative z-20 w-full min-h-[min(54dvh,460px)] max-h-[calc(100dvh-155px)] rounded-[2px] overflow-x-hidden overflow-y-auto overscroll-contain shadow-[0_0_32px_rgba(244,184,88,0.22),0_20px_48px_rgba(12,2,2,0.72)] border-x-2 border-[#D99B52]/85 bg-[#FCEAC6] flex flex-col"
               >
                 <img
                   src="/assets/invitation-parchment.jpg"
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none brightness-[1.08] saturate-[1.22] contrast-[1.06]"
                 />
                 <div
                   aria-hidden="true"
                   className={`absolute inset-0 transition-opacity duration-500 ${
                     storyStep < 2
-                      ? "bg-[radial-gradient(ellipse_92%_74%_at_50%_40%,rgba(249,235,208,0.88)_0%,rgba(246,227,194,0.52)_75%,transparent_100%)]"
-                      : "bg-[radial-gradient(ellipse_88%_68%_at_50%_38%,rgba(250,234,202,0.72)_0%,rgba(247,228,194,0.22)_74%,transparent_100%)]"
+                      ? "bg-[radial-gradient(ellipse_92%_74%_at_50%_40%,rgba(255,238,202,0.68)_0%,rgba(250,224,174,0.34)_75%,transparent_100%)]"
+                      : "bg-[radial-gradient(ellipse_88%_68%_at_50%_38%,rgba(255,240,206,0.4)_0%,rgba(250,224,174,0.12)_74%,transparent_100%)]"
                   }`}
                 />
 
@@ -1948,16 +2667,31 @@ export function ScrollExperience({
               </div>
             </div>
 
-            {/* Mobile highlighted gold Notify Me + Glimpse + Share bar cleanly below bottom scroll roller */}
+            {/* Mobile action bar cleanly below bottom scroll roller */}
             {stage === "invitation" && storyStep === 2 && (
               <div
                 data-reveal="actions"
-                className="relative z-30 mt-3 flex items-center justify-center gap-2 px-1"
+                className="relative z-30 mt-3 flex flex-wrap items-center justify-center gap-2 px-1"
               >
+                {!comingSoonOnly && (
+                  <button
+                    type="button"
+                    onClick={handleEnterSite}
+                    disabled={glimpseState !== "idle"}
+                    className="btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] xs:text-xs font-extrabold tracking-wide cursor-pointer whitespace-nowrap disabled:opacity-60"
+                  >
+                    <span>Enter Site</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onOpenNotify}
-                  className="btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-3.5 xs:px-4 py-2 text-[11px] xs:text-xs font-extrabold tracking-wide cursor-pointer whitespace-nowrap"
+                  className={
+                    comingSoonOnly
+                      ? "btn-notify-gold inline-flex items-center gap-1.5 rounded-full px-3.5 xs:px-4 py-2 text-[11px] xs:text-xs font-extrabold tracking-wide cursor-pointer whitespace-nowrap"
+                      : "inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/95 sm:bg-[#4C0B0A]/90 px-3 xs:px-3.5 py-2 text-[11px] xs:text-xs font-bold text-[#FFE8BC] sm:backdrop-blur-sm shadow-[0_4px_12px_rgba(12,2,2,0.45)] cursor-pointer whitespace-nowrap"
+                  }
                 >
                   <Bell className="w-3.5 h-3.5" strokeWidth={2.4} />
                   <span>Notify Me</span>
@@ -1991,7 +2725,10 @@ export function ScrollExperience({
             aria-live="polite"
             className="pointer-events-none fixed left-1/2 top-[22%] sm:top-[18%] -translate-x-1/2 z-[65] flex items-center gap-2 rounded-full border border-[#F2C379]/55 bg-[#2D0506]/95 sm:bg-[#2D0506]/85 px-4 py-1.5 text-xs font-bold tracking-[0.08em] text-[#FDE9C4] sm:backdrop-blur-sm shadow-[0_6px_18px_rgba(10,1,1,0.6)]"
           >
-            <span className="h-2 w-2 rounded-full bg-[#F5C675] animate-pulse" aria-hidden="true" />
+            <span
+              className="h-2 w-2 rounded-full bg-[#F5C675] animate-pulse"
+              aria-hidden="true"
+            />
             <span>Unrolling past editions…</span>
           </div>
         )}
@@ -2042,7 +2779,10 @@ function BrushWriteLine({
   return (
     <p className={className} aria-label={text}>
       {words.map((word, wIdx) => (
-        <span key={`${lineNum}-w-${wIdx}`} className="inline-flex whitespace-nowrap">
+        <span
+          key={`${lineNum}-w-${wIdx}`}
+          className="inline-flex whitespace-nowrap"
+        >
           {Array.from(word).map((ch, cIdx) => (
             <span
               key={`${lineNum}-${wIdx}-${cIdx}`}
@@ -2054,7 +2794,11 @@ function BrushWriteLine({
             </span>
           ))}
           {wIdx < words.length - 1 && (
-            <span data-qline={lineNum} aria-hidden="true" className="inline-block w-[0.28em]">
+            <span
+              data-qline={lineNum}
+              aria-hidden="true"
+              className="inline-block w-[0.28em]"
+            >
               {" "}
             </span>
           )}
@@ -2104,7 +2848,14 @@ function WritingQuillIcon() {
         />
         <circle cx="3.2" cy="38.8" r="1.3" fill="#4D0708" />
         <defs>
-          <linearGradient id="quillFeather" x1="36" y1="4" x2="8" y2="31" gradientUnits="userSpaceOnUse">
+          <linearGradient
+            id="quillFeather"
+            x1="36"
+            y1="4"
+            x2="8"
+            y2="31"
+            gradientUnits="userSpaceOnUse"
+          >
             <stop offset="0%" stopColor="#FFF5DF" />
             <stop offset="45%" stopColor="#E6B97A" />
             <stop offset="100%" stopColor="#9A5328" />
@@ -2165,7 +2916,9 @@ function StoryBrushOverlay({
           text={chapter.line1}
           lineNum="1"
           className={`font-brush text-[#4D0708] leading-[1.48] sm:leading-[1.4] py-0.5 text-balance drop-shadow-[0_1px_0_rgba(255,248,234,0.85)] ${
-            wide ? "text-[2.1rem] lg:text-[2.6rem] max-w-2xl" : "text-[1.55rem] xs:text-[1.75rem]"
+            wide
+              ? "text-[2.1rem] lg:text-[2.6rem] max-w-2xl"
+              : "text-[1.55rem] xs:text-[1.75rem]"
           }`}
         />
 
@@ -2174,7 +2927,9 @@ function StoryBrushOverlay({
           text={chapter.line2}
           lineNum="2"
           className={`mt-3.5 font-brush text-[#205364] leading-[1.5] sm:leading-[1.42] py-0.5 text-balance ${
-            wide ? "text-[1.4rem] lg:text-[1.78rem] max-w-2xl" : "text-[1.1rem] xs:text-[1.24rem]"
+            wide
+              ? "text-[1.4rem] lg:text-[1.78rem] max-w-2xl"
+              : "text-[1.1rem] xs:text-[1.24rem]"
           }`}
         />
       </div>
@@ -2187,7 +2942,11 @@ function StoryBrushOverlay({
               key={idx}
               type="button"
               onClick={() => onSelectStep(idx)}
-              aria-label={idx < 2 ? `Story chapter ${idx + 1}` : "Reveal official invitation"}
+              aria-label={
+                idx < 2
+                  ? `Story chapter ${idx + 1}`
+                  : "Reveal official invitation"
+              }
               className={`h-2 rounded-full transition-all duration-300 ${
                 idx === step
                   ? "w-8 bg-[#5C0607]"
@@ -2197,7 +2956,10 @@ function StoryBrushOverlay({
           ))}
         </div>
 
-        <div className="mt-6 flex flex-col items-center gap-2 text-[#6F3E21]/85" aria-live="polite">
+        <div
+          className="mt-6 flex flex-col items-center gap-2 text-[#6F3E21]/85"
+          aria-live="polite"
+        >
           <div className="relative h-8 w-5 rounded-full border-[1.5px] border-[#8A3D05]/55 flex items-start justify-center pt-1.5">
             <span className="h-1.5 w-1 rounded-full bg-[#5C0607] animate-scroll-bounce" />
           </div>
@@ -2224,14 +2986,26 @@ function InvitationContent({
 }) {
   return (
     <>
-      {/* Crest emblem shown inline ONLY on mobile portrait (desktop renders protruding crown crest above arch!) */}
+      {/* Crest emblem + SMVITM host logo shown side-by-side inline ONLY on mobile portrait (desktop renders protruding crown crest above arch + top-left SMVITM badge!) */}
       {!wide && (
-        <div data-reveal="crown" className="relative mb-1.5 will-change-transform">
+        <div
+          data-reveal="crown"
+          className="relative mb-2 flex items-center justify-center gap-3.5 will-change-transform"
+        >
+          <img
+            src="/assets/smvitm-logo.png"
+            alt="SMVITM, Udupi"
+            className="h-14 w-14 object-contain select-none"
+          />
+          <span
+            aria-hidden="true"
+            className="h-9 w-px bg-gradient-to-b from-transparent via-[#C88E4A] to-transparent"
+          />
           <div className="relative h-14 w-14 rounded-full overflow-hidden ring-2 ring-[#E8B46D] border-2 border-[#520607] bg-[#F7EAD2] shadow-md">
             {!logoFallback ? (
               <img
-                src="/assets/logo.jpg"
-                alt="Hackothsava 2027 crest logo"
+                src="/assets/logo.png"
+                alt="Hackotsava 2027 crest logo"
                 onError={onLogoError}
                 className="w-full h-full object-cover scale-[1.08]"
               />
@@ -2246,108 +3020,153 @@ function InvitationContent({
       )}
 
       {guestName && (
-        <p className={`font-brush text-[#8A3D05] mb-0.5 ${wide ? "text-base" : "text-sm"}`}>
+        <p
+          className={`font-brush text-[#8A3D05] mb-0.5 ${wide ? "text-base" : "text-sm"}`}
+        >
           Dear {guestName},
         </p>
       )}
 
       {/* Gold diamond ruled kicker: ◆ A NATIONAL LEVEL HACKATHON ◆ */}
-      <div data-reveal="kicker" className={`flex items-center justify-center gap-2.5 ${wide ? "mt-1" : ""}`}>
-        <span aria-hidden="true" data-reveal="kicker-line" style={{ transformOrigin: "right center" }} className="hidden sm:inline-flex items-center">
+      <div
+        data-reveal="kicker"
+        className={`flex items-center justify-center gap-2.5 ${wide ? "mt-1" : ""}`}
+      >
+        <span
+          aria-hidden="true"
+          data-reveal="kicker-line"
+          style={{ transformOrigin: "right center" }}
+          className="hidden sm:inline-flex items-center"
+        >
           <span className="h-px w-8 lg:w-14 bg-gradient-to-r from-transparent to-[#C88E4A]" />
           <span className="h-1.5 w-1.5 rotate-45 border border-[#C88E4A] bg-[#F7EAD2] ml-1" />
         </span>
         <p
           className={`font-extrabold uppercase leading-[1.4] text-[#4B1A12] ${
-            wide ? "text-[10px] md:text-[10.5px] lg:text-[13px] tracking-[0.18em] lg:tracking-[0.22em]" : "text-[9.5px] xs:text-[10px] tracking-[0.15em]"
+            wide
+              ? "text-[10px] md:text-[10.5px] lg:text-[13px] tracking-[0.18em] lg:tracking-[0.22em]"
+              : "text-[9.5px] xs:text-[10px] tracking-[0.15em]"
           }`}
         >
           {EVENT_CONFIG.kicker}
         </p>
-        <span aria-hidden="true" data-reveal="kicker-line" style={{ transformOrigin: "left center" }} className="hidden sm:inline-flex items-center">
+        <span
+          aria-hidden="true"
+          data-reveal="kicker-line"
+          style={{ transformOrigin: "left center" }}
+          className="hidden sm:inline-flex items-center"
+        >
           <span className="h-1.5 w-1.5 rotate-45 border border-[#C88E4A] bg-[#F7EAD2] mr-1" />
           <span className="h-px w-8 lg:w-14 bg-gradient-to-l from-transparent to-[#C88E4A]" />
         </span>
       </div>
 
-      {/* Monumental HACKOTHSAVA 2027 display lockup with side swashes */}
-      <div className="mt-0.5">
-        <div className="flex items-center justify-center gap-2 lg:gap-3 overflow-visible px-2 py-0.5 sm:-my-1.5">
+      {/* Monumental HACKOTSAVA 2027 display lockup with side swashes */}
+      <div className="mt-0">
+        <div className="flex items-center justify-center gap-2 lg:gap-3 overflow-visible px-2 py-0 sm:-my-1">
           {wide && (
-            <div data-reveal="flourish-l" className="hidden lg:block will-change-transform opacity-85">
+            <div
+              data-reveal="flourish-l"
+              className="hidden lg:block will-change-transform opacity-85"
+            >
               <GoldFlourish className="w-16 h-4" />
             </div>
           )}
           <h1
             data-reveal="title"
-            className={`font-display leading-[1.24] sm:leading-[1.16] tracking-[0.015em] px-1.5 py-0.5 text-[#550809] will-change-transform ${
-              wide ? "text-[2.5rem] md:text-[2.85rem] lg:text-[4.35rem]" : "text-[1.92rem] xs:text-[2.2rem]"
+            className={`font-display leading-[1.15] sm:leading-[1.08] tracking-[0.015em] px-1.5 text-[#550809] will-change-transform ${
+              wide
+                ? "text-[2.45rem] md:text-[2.75rem] lg:text-[3.95rem]"
+                : "text-[1.92rem] xs:text-[2.2rem]"
             }`}
             style={{
-              textShadow: "0 1px 0 #F4CE86, 0 2px 0 #B67432, 0 4px 10px rgba(72, 18, 6, 0.25)",
+              textShadow:
+                "0 1px 0 #F4CE86, 0 2px 0 #B67432, 0 4px 10px rgba(72, 18, 6, 0.25)",
             }}
           >
             <span className="inline-block">H</span>
             <span className="font-crest font-bold tracking-[0.055em] text-[0.76em] align-[0.05em]">
-              ACKOTHSAVA
+              ACKOTSAVA
             </span>
           </h1>
           {wide && (
-            <div data-reveal="flourish-r" className="hidden lg:block will-change-transform opacity-85">
+            <div
+              data-reveal="flourish-r"
+              className="hidden lg:block will-change-transform opacity-85"
+            >
               <GoldFlourish flip className="w-16 h-4" />
             </div>
           )}
         </div>
-        <div className="mt-0 sm:-mt-1.5 flex items-center justify-center gap-2 lg:gap-3 overflow-visible">
+        <div className="-mt-0.5 sm:-mt-1 flex items-center justify-center gap-2 lg:gap-3 overflow-visible">
           <div data-reveal="flourish-l" className="will-change-transform">
-            <GoldFlourish className={wide ? "w-16 lg:w-28 h-5" : "w-10 h-4"} />
+            <GoldFlourish className={wide ? "w-16 lg:w-28 h-4" : "w-10 h-4"} />
           </div>
           <span
             data-reveal="year"
-            className={`font-display leading-[1.2] px-1 text-[#550809] will-change-transform ${
-              wide ? "text-[2.05rem] md:text-[2.3rem] lg:text-[3.4rem]" : "text-[1.72rem] xs:text-[1.95rem]"
+            className={`font-display leading-[1.1] px-1 text-[#550809] will-change-transform ${
+              wide
+                ? "text-[1.98rem] md:text-[2.2rem] lg:text-[2.95rem]"
+                : "text-[1.72rem] xs:text-[1.95rem]"
             }`}
             style={{
-              textShadow: "0 1px 0 #F4CE86, 0 2px 0 #B67432, 0 4px 10px rgba(72, 18, 6, 0.25)",
+              textShadow:
+                "0 1px 0 #F4CE86, 0 2px 0 #B67432, 0 4px 10px rgba(72, 18, 6, 0.25)",
             }}
           >
             2027
           </span>
           <div data-reveal="flourish-r" className="will-change-transform">
-            <GoldFlourish flip className={wide ? "w-16 lg:w-28 h-5" : "w-10 h-4"} />
+            <GoldFlourish
+              flip
+              className={wide ? "w-16 lg:w-28 h-4" : "w-10 h-4"}
+            />
           </div>
         </div>
       </div>
 
-      {/* Italic tagline: Build • Solve • Innovate for Real Impact */}
+      {/* Italic tagline: Imagine • Create • Celebrate */}
       <p
         data-reveal="tagline"
-        className={`font-crest italic font-bold leading-[1.45] px-1 text-[#3D140E] ${
-          wide ? "mt-1 text-base lg:text-[1.28rem]" : "mt-1 text-xs xs:text-[13px]"
+        className={`font-crest italic font-bold leading-[1.28] px-1 text-[#3D140E] ${
+          wide
+            ? "mt-0.5 text-[15.5px] lg:text-[1.2rem]"
+            : "mt-1 text-xs xs:text-[13px]"
         }`}
       >
         {EVENT_CONFIG.tagline}
       </p>
 
       {/* LARGE sculpted maroon & gold COMING SOON heraldic plaque */}
-      <div className={wide ? "mt-3.5 lg:mt-4" : "mt-2.5"}>
+      <div className={wide ? "mt-2 lg:mt-2.5" : "mt-2"}>
         <ComingSoonBanner compact={!wide} />
       </div>
 
+      {/* Live Doomsday-style numeric countdown timer (no dates shown, tick-tick-tick audio!) */}
+      <div className={wide ? "mt-2 lg:mt-2.5" : "mt-2.5"}>
+        <CountdownTimer variant="royal" compact={!wide} enableTickSound />
+      </div>
+
       {/* Clean Coming Soon announcement headline & warm subtitle */}
-      <div className={`flex flex-col items-center ${wide ? "mt-2.5 lg:mt-4" : "mt-2"}`}>
+      <div
+        className={`flex flex-col items-center ${wide ? "mt-2 lg:mt-2.5" : "mt-2"}`}
+      >
         <p
           data-reveal="announce"
-          className={`font-extrabold text-[#36100B] leading-snug text-balance ${
-            wide ? "text-sm md:text-[0.95rem] lg:text-[1.25rem]" : "text-xs xs:text-[13px] max-w-[270px]"
+          className={`font-extrabold text-[#36100B] leading-tight text-balance ${
+            wide
+              ? "text-[13px] md:text-[0.9rem] lg:text-[1.1rem]"
+              : "text-xs xs:text-[13px] max-w-[270px]"
           }`}
         >
-          The official website for Hackothsava 2027 is on its way!
+          The official website for Hackotsava 2027 is on its way!
         </p>
         <p
           data-reveal="subtitle"
-          className={`font-semibold text-[#5B3222] leading-relaxed ${
-            wide ? "mt-0.5 text-xs md:text-[0.82rem] lg:text-[0.98rem]" : "mt-0.5 text-[11px]"
+          className={`font-semibold text-[#5B3222] leading-snug ${
+            wide
+              ? "mt-0.5 text-[11.5px] md:text-[0.8rem] lg:text-[0.92rem]"
+              : "mt-0.5 text-[10.5px]"
           }`}
         >
           Stay tuned for updates, registration, challenges, and more.
@@ -2355,7 +3174,9 @@ function InvitationContent({
       </div>
 
       {/* 4 warm frosted parchment feature preview tiles matching reference exactly */}
-      <div className={`w-full flex justify-center ${wide ? "mt-4 lg:mt-5" : "mt-3"}`}>
+      <div
+        className={`w-full flex justify-center ${wide ? "mt-2.5 lg:mt-3" : "mt-2.5"}`}
+      >
         <ComingSoonFeatureTiles compact={!wide} />
       </div>
     </>

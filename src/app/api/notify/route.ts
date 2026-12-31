@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       name,
       message: duplicate
         ? `${name}, you're already on the early-access list!`
-        : `You're on the list, ${name}! We'll notify you as soon as Hackothsava 2027 goes live.`,
+        : `You're on the list, ${name}! We'll notify you as soon as Hackotsava 2027 goes live.`,
     });
   } catch {
     return NextResponse.json(

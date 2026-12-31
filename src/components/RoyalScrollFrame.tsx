@@ -2,36 +2,45 @@ import React from "react";
 import { Code2, Rocket, Trophy, Users } from "lucide-react";
 
 /**
- * Exact normalized scalloped temple-arch geometry matching the reference Coming Soon frame:
- * flat corner shoulders with floral spandrels rising through twin curved side bays into the
- * grand central cupola dome around the crest logo, and a dramatic wave-hugging bottom edge
- * sweeping cleanly down to the pointed central rosette apex.
+ * Exact normalized lush scalloped ogee temple-arch geometry matching the original reference frame:
+ * flat top corner shoulders (framing the painted teal-gold lotus spandrels) sweeping smoothly
+ * through wide symmetrical ogee bays into the grand central cupola dome around the crest logo,
+ * and a full wave-hugging bottom edge keeping both curling ocean wave corners 100% unclipped.
  */
 export const ROYAL_ARCH_PATH_D =
-  "M 0,0.095 " +
-  "L 0.155,0.095 C 0.20,0.095 0.222,0.056 0.278,0.054 C 0.326,0.052 0.354,0.072 0.382,0.052 C 0.412,0.014 0.456,0.008 0.50,0.008 " +
-  "C 0.544,0.008 0.588,0.014 0.618,0.052 C 0.646,0.072 0.674,0.052 0.722,0.054 C 0.778,0.056 0.80,0.095 0.845,0.095 L 1,0.095 " +
-  "L 1,0.895 " +
-  "C 0.96,0.922 0.925,0.948 0.865,0.955 C 0.805,0.962 0.768,0.945 0.72,0.958 C 0.64,0.978 0.56,0.966 0.50,0.992 " +
-  "C 0.44,0.966 0.36,0.978 0.28,0.958 C 0.232,0.945 0.195,0.962 0.135,0.955 C 0.075,0.948 0.04,0.922 0,0.895 Z";
+  "M 0,0.088 " +
+  "L 0.125,0.088 C 0.185,0.088 0.225,0.036 0.305,0.036 C 0.352,0.036 0.382,0.012 0.435,0.008 " +
+  "L 0.565,0.008 C 0.618,0.012 0.648,0.036 0.695,0.036 C 0.775,0.036 0.815,0.088 0.875,0.088 L 1,0.088 " +
+  "L 1,0.946 " +
+  "C 0.94,0.962 0.86,0.966 0.77,0.968 C 0.66,0.97 0.57,0.972 0.50,0.988 " +
+  "C 0.43,0.972 0.34,0.97 0.23,0.968 C 0.14,0.966 0.06,0.962 0,0.946 Z";
 
-// Same curve scaled to 1000x600 SVG viewBox for razor-sharp beveled antique-gold molded stroke
+// Outer sculpted bevel path scaled to 1000x600 SVG viewBox
 const FRAME_STROKE_D =
-  "M 0,57 " +
-  "L 155,57 C 200,57 222,33.6 278,32.4 C 326,31.2 354,43.2 382,31.2 C 412,8.4 456,4.8 500,4.8 " +
-  "C 544,4.8 588,8.4 618,31.2 C 646,43.2 674,31.2 722,32.4 C 778,33.6 800,57 845,57 L 1000,57 " +
-  "L 1000,537 " +
-  "C 960,553.2 925,568.8 865,573 C 805,577.2 768,567 720,574.8 C 640,586.8 560,579.6 500,595.2 " +
-  "C 440,579.6 360,586.8 280,574.8 C 232,567 195,577.2 135,573 C 75,568.8 40,553.2 0,537 Z";
+  "M 0,52.8 " +
+  "L 125,52.8 C 185,52.8 225,21.6 305,21.6 C 352,21.6 382,7.2 435,4.8 " +
+  "L 565,4.8 C 618,7.2 648,21.6 695,21.6 C 775,21.6 815,52.8 875,52.8 L 1000,52.8 " +
+  "L 1000,567.6 " +
+  "C 940,577.2 860,579.6 770,580.8 C 660,582 570,583.2 500,592.8 " +
+  "C 430,583.2 340,582 230,580.8 C 140,579.6 60,577.2 0,567.6 Z";
 
-/** Double-beveled carved gold frame molding tracing the exact scalloped arch */
+// Offset inner gold hairline tracing parallel inside the primary arch molding
+const FRAME_INNER_D =
+  "M 14,65 " +
+  "L 130,65 C 190,65 230,33.5 309,33.5 C 356,33.5 386,19.5 439,17 " +
+  "L 561,17 C 614,19.5 644,33.5 691,33.5 C 770,33.5 810,65 870,65 L 986,65 " +
+  "L 986,556 " +
+  "C 930,565 855,567.5 768,569 C 660,570.5 572,572 500,581 " +
+  "C 428,572 340,570.5 232,569 C 145,567.5 70,565 14,556 Z";
+
+/** Double-beveled carved gold frame molding tracing the exact scalloped ogee temple arch */
 export function RoyalArchBorderSvg() {
   return (
     <svg
       viewBox="0 0 1000 600"
       preserveAspectRatio="none"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 w-full h-full z-20 drop-shadow-[0_14px_30px_rgba(12,2,2,0.62)]"
+      className="pointer-events-none absolute inset-0 w-full h-full z-20 drop-shadow-[0_14px_30px_rgba(12,2,2,0.58)]"
       fill="none"
     >
       <defs>
@@ -43,47 +52,56 @@ export function RoyalArchBorderSvg() {
           <stop offset="100%" stopColor="#7A3C16" />
         </linearGradient>
       </defs>
-      {/* Outer dark sepia bevel */}
-      <path d={FRAME_STROKE_D} stroke="#421808" strokeWidth="15" strokeLinejoin="round" />
-      {/* Carved antique-gold primary molding */}
-      <path d={FRAME_STROKE_D} stroke="url(#royalFrameGold)" strokeWidth="9" strokeLinejoin="round" />
-      {/* Warm sunlit inner specular highlight */}
-      <path d={FRAME_STROKE_D} stroke="#FFF3D2" strokeWidth="1.8" strokeLinejoin="round" opacity="0.8" />
+      {/* Outer dark espresso carved bevel */}
+      <path d={FRAME_STROKE_D} stroke="#3B1406" strokeWidth="16" strokeLinejoin="round" />
+      {/* Primary sculpted antique-gold molding */}
+      <path d={FRAME_STROKE_D} stroke="url(#royalFrameGold)" strokeWidth="9.5" strokeLinejoin="round" />
+      {/* Bright sunlit outer ridge highlight */}
+      <path d={FRAME_STROKE_D} stroke="#FFF4D4" strokeWidth="1.9" strokeLinejoin="round" opacity="0.88" />
+      {/* Parallel inner recessed hairline gold trim matching reference frame */}
+      <path d={FRAME_INNER_D} stroke="#C88234" strokeWidth="2.4" strokeLinejoin="round" opacity="0.72" />
+      <path d={FRAME_INNER_D} stroke="#FFE9B5" strokeWidth="0.9" strokeLinejoin="round" opacity="0.6" />
     </svg>
   );
 }
 
-/** Draped deep-maroon royal silk valance curving gracefully BELOW the top-left teal-gold lotus spandrel */
+/** Lush concave deep-crimson royal silk valance curving gracefully UNDER the top-left lotus spandrel */
 export function RoyalSilkCornerLeft() {
   return (
     <svg
-      viewBox="0 0 215 135"
+      viewBox="0 0 220 148"
       aria-hidden="true"
       data-reveal="silk"
-      className="pointer-events-none absolute top-[11.5%] left-[0.8%] w-[132px] md:w-[152px] lg:w-[205px] h-auto z-20 drop-shadow-[0_10px_16px_rgba(32,6,6,0.5)] will-change-transform"
+      className="pointer-events-none absolute top-[9.2%] left-[0.4%] w-[132px] md:w-[158px] lg:w-[210px] h-auto z-20 drop-shadow-[0_12px_18px_rgba(32,6,6,0.52)] will-change-transform"
       fill="none"
-      style={{
-        clipPath: "polygon(36% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 42%)",
-      }}
     >
       <defs>
-        <linearGradient id="silkDrape" x1="0" y1="0" x2="195" y2="115" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#320405" />
-          <stop offset="40%" stopColor="#861212" />
-          <stop offset="76%" stopColor="#58080A" />
+        <linearGradient id="silkDrape" x1="0" y1="0" x2="210" y2="128" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#350405" />
+          <stop offset="38%" stopColor="#8E1414" />
+          <stop offset="72%" stopColor="#5E090A" />
           <stop offset="100%" stopColor="#260203" />
         </linearGradient>
       </defs>
+      {/* Sweeping curved gathered velvet valance */}
       <path
-        d="M0 44 C32 30 62 12 88 0 H196 C146 22 92 52 52 90 C28 112 12 126 0 134 Z"
+        d="M0 32 C42 20 82 6 122 0 H212 C152 24 94 58 46 108 C26 128 12 140 0 146 Z"
         fill="url(#silkDrape)"
       />
-      <path d="M18 68 C48 48 82 26 118 0" stroke="#280304" strokeWidth="6" opacity="0.55" />
-      <path d="M36 90 C70 64 108 38 148 0" stroke="#B02C24" strokeWidth="3.5" opacity="0.38" />
+      <path d="M10 64 C48 42 92 22 142 0" stroke="#240203" strokeWidth="6" opacity="0.58" />
+      <path d="M22 92 C66 64 114 36 168 0" stroke="#BA3228" strokeWidth="3.2" opacity="0.42" />
+      <path d="M36 112 C82 78 134 42 192 0" stroke="#2A0304" strokeWidth="4" opacity="0.45" />
+      {/* Double gold braided border trim along bottom curve */}
       <path
-        d="M196 0 C146 22 92 52 52 90 C28 112 12 126 0 134"
-        stroke="#F0BE74"
-        strokeWidth="2.8"
+        d="M212 0 C152 24 94 58 46 108 C26 128 12 140 0 146"
+        stroke="#F4C776"
+        strokeWidth="3"
+      />
+      <path
+        d="M204 0 C144 24 86 58 40 104 C20 124 8 134 0 139"
+        stroke="#FFF0C4"
+        strokeWidth="0.9"
+        opacity="0.7"
       />
     </svg>
   );
@@ -97,7 +115,7 @@ export function RoyalCodePennantRight() {
       aria-hidden="true"
       data-reveal="pennant"
       style={{ transformOrigin: "50% 0%" }}
-      className="pointer-events-none absolute top-[8.8%] right-[9.2%] lg:right-[11.8%] w-[56px] md:w-[62px] lg:w-[86px] h-auto z-30 drop-shadow-[0_12px_18px_rgba(32,5,5,0.55)] will-change-transform"
+      className="pointer-events-none absolute top-[6.8%] right-[10.8%] lg:right-[11.8%] w-[56px] md:w-[64px] lg:w-[86px] h-auto z-30 drop-shadow-[0_12px_18px_rgba(32,5,5,0.55)] will-change-transform"
       fill="none"
     >
       <defs>
@@ -147,7 +165,7 @@ export function ComingSoonBanner({ compact = false }: { compact?: boolean }) {
     <div
       data-reveal="banner"
       className={`relative inline-flex items-center justify-center will-change-transform ${
-        compact ? "px-6 xs:px-8 py-3" : "px-12 lg:px-[4.5rem] py-3.5 lg:py-[1.15rem]"
+        compact ? "px-6 xs:px-8 py-3" : "px-11 lg:px-[4.1rem] py-2.5 lg:py-[0.78rem]"
       }`}
     >
       {/* Subtle animated metallic gold sheen clipped strictly to the sculpted plaque silhouette */}
@@ -207,7 +225,7 @@ export function ComingSoonBanner({ compact = false }: { compact?: boolean }) {
           className={`font-crest font-bold uppercase text-[#FFF3D8] whitespace-nowrap drop-shadow-[0_2px_4px_rgba(20,2,2,0.82)] ${
             compact
               ? "text-[1rem] xs:text-[1.125rem] tracking-[0.15em] xs:tracking-[0.18em] leading-[1.28]"
-              : "text-[1.75rem] lg:text-[2.45rem] tracking-[0.2em] leading-[1.2]"
+              : "text-[1.6rem] lg:text-[2.15rem] tracking-[0.2em] leading-[1.18]"
           }`}
         >
           COMING SOON
@@ -255,25 +273,25 @@ export function ComingSoonFeatureTiles({ compact = false }: { compact?: boolean 
   return (
     <div
       style={{ perspective: "900px" }}
-      className={`grid grid-cols-2 sm:grid-cols-4 w-full ${
-        compact ? "gap-2 max-w-[300px]" : "gap-2.5 lg:gap-3.5 max-w-[495px] lg:max-w-[535px]"
+      className={`grid grid-cols-2 sm:grid-cols-4 items-stretch w-full ${
+        compact ? "gap-2 max-w-[300px]" : "gap-2.5 lg:gap-3.5 max-w-[535px] lg:max-w-[590px]"
       }`}
     >
       {FEATURE_TILES.map(({ Icon, line1, line2 }) => (
         <div
           key={line1}
           data-reveal="feature-tile"
-          className={`flex flex-col items-center justify-center text-center rounded-[14px] border border-[#BA8142]/75 bg-[#F8E5C1]/85 sm:bg-[#F8E5C1]/70 sm:backdrop-blur-[1px] shadow-[0_4px_12px_-6px_rgba(64,26,10,0.22),inset_0_1px_0_rgba(255,246,222,0.7)] transition-transform duration-300 hover:-translate-y-1 ${
-            compact ? "px-2 py-2.5" : "px-2.5 py-2.5 lg:py-3"
+          className={`flex h-full flex-col items-center justify-center text-center rounded-[14px] border border-[#BA8142]/75 bg-[#F8E5C1]/85 sm:bg-[#F8E5C1]/80 sm:backdrop-blur-[1px] shadow-[0_4px_12px_-6px_rgba(64,26,10,0.22),inset_0_1px_0_rgba(255,246,222,0.7)] transition-transform duration-300 hover:-translate-y-1 ${
+            compact ? "px-2 py-2.5" : "px-3 py-2 lg:py-2.5"
           }`}
         >
           <Icon
-            className={`text-[#60090A] ${compact ? "w-5 h-5" : "w-6 h-6 lg:w-[26px] lg:h-[26px]"}`}
+            className={`text-[#60090A] ${compact ? "w-5 h-5" : "w-5 h-5 lg:w-6 lg:h-6"}`}
             strokeWidth={2.35}
           />
           <p
-            className={`mt-1.5 font-extrabold leading-[1.34] sm:leading-[1.26] text-[#3B110B] ${
-              compact ? "text-[10.5px]" : "text-[11.5px] lg:text-[12.5px]"
+            className={`mt-1 font-extrabold leading-[1.24] text-[#3B110B] ${
+              compact ? "text-[10.5px]" : "text-[11px] lg:text-[12px]"
             }`}
           >
             <span className="block">{line1}</span>
@@ -285,41 +303,43 @@ export function ComingSoonFeatureTiles({ compact = false }: { compact?: boolean 
   );
 }
 
-/** Sculpted 3D antique-gold 8-point compass rosette anchoring bottom-center apex */
+/** Sculpted 3D antique-gold 8-point compass rosette anchoring dead bottom-center apex */
 export function RoyalCompassMedallion() {
   return (
-    <svg
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      data-reveal="medallion"
-      className="pointer-events-none absolute bottom-[-16px] lg:bottom-[-22px] left-1/2 -translate-x-1/2 w-12 h-12 lg:w-16 lg:h-16 z-30 drop-shadow-[0_8px_16px_rgba(18,3,3,0.75)] will-change-transform"
-      fill="none"
-    >
-      <defs>
-        <radialGradient id="medGold" cx="38%" cy="32%" r="65%">
-          <stop offset="0%" stopColor="#FFF2CB" />
-          <stop offset="48%" stopColor="#E5A655" />
-          <stop offset="86%" stopColor="#9E5E24" />
-          <stop offset="100%" stopColor="#5C2B0D" />
-        </radialGradient>
-      </defs>
-      <circle cx="32" cy="32" r="26" fill="url(#medGold)" stroke="#471C0B" strokeWidth="2.4" />
-      <circle cx="32" cy="32" r="20" stroke="#FFF2CE" strokeWidth="1" opacity="0.68" />
-      <path
-        d="M32 8 L37 25 L54 32 L37 39 L32 56 L27 39 L10 32 L27 25 Z"
-        fill="#FFE8B0"
-        stroke="#733915"
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M15 15 L32 27 L49 15 L37 32 L49 49 L32 37 L15 49 L27 32 Z"
-        fill="#D69447"
-        stroke="#6B3312"
-        strokeWidth="1"
-        strokeLinejoin="round"
-      />
-      <circle cx="32" cy="32" r="4.5" fill="#733915" stroke="#FFE9B5" strokeWidth="1.2" />
-    </svg>
+    <div className="pointer-events-none absolute inset-x-0 bottom-[-16px] lg:bottom-[-22px] z-30 flex justify-center">
+      <svg
+        viewBox="0 0 64 64"
+        aria-hidden="true"
+        data-reveal="medallion"
+        className="w-12 h-12 lg:w-16 lg:h-16 drop-shadow-[0_8px_16px_rgba(18,3,3,0.75)] will-change-transform"
+        fill="none"
+      >
+        <defs>
+          <radialGradient id="medGold" cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#FFF2CB" />
+            <stop offset="48%" stopColor="#E5A655" />
+            <stop offset="86%" stopColor="#9E5E24" />
+            <stop offset="100%" stopColor="#5C2B0D" />
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="26" fill="url(#medGold)" stroke="#471C0B" strokeWidth="2.4" />
+        <circle cx="32" cy="32" r="20" stroke="#FFF2CE" strokeWidth="1" opacity="0.68" />
+        <path
+          d="M32 8 L37 25 L54 32 L37 39 L32 56 L27 39 L10 32 L27 25 Z"
+          fill="#FFE8B0"
+          stroke="#733915"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M15 15 L32 27 L49 15 L37 32 L49 49 L32 37 L15 49 L27 32 Z"
+          fill="#D69447"
+          stroke="#6B3312"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+        <circle cx="32" cy="32" r="4.5" fill="#733915" stroke="#FFE9B5" strokeWidth="1.2" />
+      </svg>
+    </div>
   );
 }

@@ -36,7 +36,7 @@ export function LandingSections({
 
   const handleShare = () => {
     const url = typeof window !== "undefined" ? window.location.origin : EVENT_CONFIG.siteUrl;
-    const text = `Join us at Hackothsava 2027 (Jan 22 – 24, 2027 · SMVITM, Udupi). Unseal the scroll: ${url}`;
+    const text = `Join us at Hackotsava 2027 (Mar 12 – 13, 2027 · SMVITM, Udupi). Unseal the scroll: ${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
@@ -314,7 +314,7 @@ export function LandingSections({
             </div>
 
             <h2 className="mt-3 font-display text-3xl sm:text-4xl text-[#FBEDD6]">
-              Hackothsava 2027
+              Hackotsava 2027
             </h2>
             <p className="mt-1.5 text-sm text-[#E6CBA3]/85">
               {EVENT_CONFIG.venueFull}

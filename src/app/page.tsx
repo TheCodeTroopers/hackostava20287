@@ -1,6 +1,6 @@
 import React from "react";
-import { HackothsavaApp } from "@/components/HackothsavaApp";
+import { HackotsavaApp } from "@/components/HackotsavaApp";
 
 export default function Page() {
-  return <HackothsavaApp />;
+  return <HackotsavaApp />;
 }

@@ -122,15 +122,23 @@ export function RoyalPreloader({
 
         if (current >= 1 && readyRef.current && !exitingRef.current) {
           exitingRef.current = true;
-          const tl = gsap.timeline({ onComplete: () => onCompleteRef.current() });
+          const tl = gsap.timeline({
+            onComplete: () => onCompleteRef.current(),
+          });
           tl.to(
             contentRef.current,
-            { opacity: 0, scale: 1.03, y: -12, duration: 0.48, ease: "power2.inOut" },
-            0.2
+            {
+              opacity: 0,
+              scale: 1.03,
+              y: -12,
+              duration: 0.48,
+              ease: "power2.inOut",
+            },
+            0.2,
           ).to(
             rootRef.current,
             { opacity: 0, duration: 0.46, ease: "power2.out" },
-            0.36
+            0.36,
           );
           return;
         }
@@ -154,28 +162,60 @@ export function RoyalPreloader({
       gsap.set(q("[data-in='tile']"), { scale: 0.35, opacity: 0 });
       gsap.set(q("[data-in='kicker']"), { y: 10, opacity: 0 });
       gsap.set(q("[data-in='title']"), { y: 20, scale: 0.96, opacity: 0 });
-      gsap.set(q("[data-in='flourish-l']"), { clipPath: "inset(0% 0% 0% 100%)", opacity: 0 });
-      gsap.set(q("[data-in='flourish-r']"), { clipPath: "inset(0% 100% 0% 0%)", opacity: 0 });
+      gsap.set(q("[data-in='flourish-l']"), {
+        clipPath: "inset(0% 0% 0% 100%)",
+        opacity: 0,
+      });
+      gsap.set(q("[data-in='flourish-r']"), {
+        clipPath: "inset(0% 100% 0% 0%)",
+        opacity: 0,
+      });
       gsap.set(q("[data-in='tagline']"), { y: 10, opacity: 0 });
       gsap.set(q("[data-in='rule']"), { scaleX: 0, opacity: 0 });
       gsap.set(q("[data-in='bar-group']"), { y: 14, opacity: 0 });
       gsap.set(q("[data-in='milestone']"), { y: 12, opacity: 0 });
 
       if (veilRef.current) {
-        tl.to(veilRef.current, { opacity: 0, duration: 0.65, ease: "power2.out" }, 0.05);
+        tl.to(
+          veilRef.current,
+          { opacity: 0, duration: 0.65, ease: "power2.out" },
+          0.05,
+        );
       }
 
-      tl.to(q("[data-in='crest']"), { scale: 1, opacity: 1, duration: 0.68, ease: "back.out(1.45)" }, 0.16)
-        .to(q("[data-in='ring']"), { scale: 1, opacity: 1, duration: 0.72, ease: "power3.out" }, 0.24)
-        .to(q("[data-in='zenith']"), { y: 0, opacity: 1, duration: 0.52, ease: "power2.out" }, 0.42);
+      tl.to(
+        q("[data-in='crest']"),
+        { scale: 1, opacity: 1, duration: 0.68, ease: "back.out(1.45)" },
+        0.16,
+      )
+        .to(
+          q("[data-in='ring']"),
+          { scale: 1, opacity: 1, duration: 0.72, ease: "power3.out" },
+          0.24,
+        )
+        .to(
+          q("[data-in='zenith']"),
+          { y: 0, opacity: 1, duration: 0.52, ease: "power2.out" },
+          0.42,
+        );
 
       tl.to(
         q("[data-in='tile']"),
-        { scale: 1, opacity: 1, duration: 0.46, stagger: 0.055, ease: "back.out(1.65)" },
-        0.38
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.46,
+          stagger: 0.055,
+          ease: "back.out(1.65)",
+        },
+        0.38,
       );
 
-      tl.to(q("[data-in='kicker']"), { y: 0, opacity: 1, duration: 0.42, ease: "power2.out" }, 0.5)
+      tl.to(
+        q("[data-in='kicker']"),
+        { y: 0, opacity: 1, duration: 0.42, ease: "power2.out" },
+        0.5,
+      )
         .to(
           q("[data-in='title']"),
           {
@@ -185,27 +225,50 @@ export function RoyalPreloader({
             duration: 0.62,
             ease: "power3.out",
           },
-          0.56
+          0.56,
         )
         .to(
           q("[data-in='flourish-l']"),
-          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.52, ease: "power2.out", clearProps: "clipPath" },
-          0.74
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            opacity: 1,
+            duration: 0.52,
+            ease: "power2.out",
+            clearProps: "clipPath",
+          },
+          0.74,
         )
         .to(
           q("[data-in='flourish-r']"),
-          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.52, ease: "power2.out", clearProps: "clipPath" },
-          0.74
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            opacity: 1,
+            duration: 0.52,
+            ease: "power2.out",
+            clearProps: "clipPath",
+          },
+          0.74,
         )
-        .to(q("[data-in='tagline']"), { y: 0, opacity: 1, duration: 0.44, ease: "power2.out" }, 0.8)
-        .to(q("[data-in='rule']"), { scaleX: 1, opacity: 1, duration: 0.48, ease: "power3.out" }, 0.88);
-
-      tl.to(q("[data-in='bar-group']"), { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" }, 0.92)
         .to(
-          q("[data-in='milestone']"),
-          { y: 0, opacity: 1, duration: 0.42, stagger: 0.06, ease: "power2.out" },
-          1.0
+          q("[data-in='tagline']"),
+          { y: 0, opacity: 1, duration: 0.44, ease: "power2.out" },
+          0.8,
+        )
+        .to(
+          q("[data-in='rule']"),
+          { scaleX: 1, opacity: 1, duration: 0.48, ease: "power3.out" },
+          0.88,
         );
+
+      tl.to(
+        q("[data-in='bar-group']"),
+        { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" },
+        0.92,
+      ).to(
+        q("[data-in='milestone']"),
+        { y: 0, opacity: 1, duration: 0.42, stagger: 0.06, ease: "power2.out" },
+        1.0,
+      );
 
       tl.call(() => startProgressLoop(), undefined, 1.12);
     }, rootRef);
@@ -221,7 +284,7 @@ export function RoyalPreloader({
       ref={rootRef}
       role="status"
       aria-live="polite"
-      aria-label={`Loading Hackothsava 2027: ${displayPct}%`}
+      aria-label={`Loading Hackotsava 2027: ${displayPct}%`}
       className="fixed inset-0 z-[60] flex flex-col items-center justify-center px-4 py-4 text-center overflow-hidden bg-[#220404]/25"
     >
       {/* Opening dark velvet curtain dissolves smoothly on mount */}
@@ -266,10 +329,27 @@ export function RoyalPreloader({
                 strokeDasharray="6 7"
                 opacity="0.5"
               />
-              <g data-in="zenith" stroke="#F8BE72" fill="none" style={{ opacity: 0 }}>
-                <path d="M222 92 L230 74 L238 92" strokeWidth="1.7" opacity="0.96" />
-                <polygon points="230,52 235,61 230,70 225,61" strokeWidth="1.3" opacity="0.88" />
-                <polygon points="230,30 235,39 230,48 225,39" strokeWidth="1.2" opacity="0.78" />
+              <g
+                data-in="zenith"
+                stroke="#F8BE72"
+                fill="none"
+                style={{ opacity: 0 }}
+              >
+                <path
+                  d="M222 92 L230 74 L238 92"
+                  strokeWidth="1.7"
+                  opacity="0.96"
+                />
+                <polygon
+                  points="230,52 235,61 230,70 225,61"
+                  strokeWidth="1.3"
+                  opacity="0.88"
+                />
+                <polygon
+                  points="230,30 235,39 230,48 225,39"
+                  strokeWidth="1.2"
+                  opacity="0.78"
+                />
               </g>
             </svg>
           </div>
@@ -326,15 +406,17 @@ export function RoyalPreloader({
             <div className="w-full h-full rounded-full overflow-hidden bg-[#F7EAD2] border-[2.5px] border-[#4A0B0A]">
               {!logoError ? (
                 <img
-                  src="/assets/logo.jpg"
-                  alt="Hackothsava 2027"
+                  src="/assets/logo.png"
+                  alt="Hackotsava 2027"
                   onError={() => setLogoError(true)}
                   className="w-full h-full object-cover scale-[1.08]"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center bg-[#5C0607] text-[#F7DFB3]">
                   <span className="font-display text-5xl">H</span>
-                  <span className="text-xs font-bold tracking-widest text-[#DEA975]">2027</span>
+                  <span className="text-xs font-bold tracking-widest text-[#DEA975]">
+                    2027
+                  </span>
                 </div>
               )}
             </div>
@@ -347,14 +429,22 @@ export function RoyalPreloader({
           style={{ opacity: 0 }}
           className="mt-2 sm:mt-1 flex items-center justify-center gap-2.5 sm:gap-3"
         >
-          <span aria-hidden="true" className="hidden xs:inline-flex items-center">
+          <span
+            aria-hidden="true"
+            className="hidden xs:inline-flex items-center"
+          >
             <span className="h-px w-8 sm:w-16 lg:w-20 bg-gradient-to-r from-transparent to-[#E8AD6C]" />
-            <span className="ml-0.5 text-[10px] leading-none text-[#F0BA78]">›</span>
+            <span className="ml-0.5 text-[10px] leading-none text-[#F0BA78]">
+              ›
+            </span>
           </span>
           <p className="text-[10px] xs:text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[#FCE3BA]">
             A National Level Hackathon
           </p>
-          <span aria-hidden="true" className="hidden xs:inline-flex items-center">
+          <span
+            aria-hidden="true"
+            className="hidden xs:inline-flex items-center"
+          >
             <span className="mr-1 h-1.5 w-1.5 rotate-45 border border-[#E8AD6C]" />
             <span className="h-px w-8 sm:w-16 lg:w-20 bg-gradient-to-l from-transparent to-[#E8AD6C]" />
           </span>
@@ -376,13 +466,16 @@ export function RoyalPreloader({
             >
               <span className="inline-block">H</span>
               <span className="font-crest font-bold tracking-[0.035em] text-[0.78em] align-[0.04em]">
-                ACKOTHSAVA
+                ACKOTSAVA
               </span>{" "}
               <span className="text-[0.88em]">2027</span>
             </h1>
           </div>
           <div data-in="flourish-r" style={{ opacity: 0 }}>
-            <GoldFlourish flip className="hidden xs:block w-7 sm:w-16 lg:w-24 h-5" />
+            <GoldFlourish
+              flip
+              className="hidden xs:block w-7 sm:w-16 lg:w-24 h-5"
+            />
           </div>
         </div>
 
@@ -391,7 +484,7 @@ export function RoyalPreloader({
           style={{ opacity: 0 }}
           className="mt-0.5 font-crest italic text-sm xs:text-base sm:text-xl leading-[1.42] px-1 font-bold text-[#FBE8C8] tracking-[0.02em] drop-shadow-[0_1px_6px_rgba(18,2,2,0.8)]"
         >
-          Build • Solve • Innovate for Real Impact
+          Imagine • Create • Celebrate
         </p>
 
         {/* Delicate diamond rule */}
@@ -407,7 +500,11 @@ export function RoyalPreloader({
         </div>
 
         {/* ================= DEAD-CENTER MOLTEN PROGRESS BAR ================= */}
-        <div data-in="bar-group" style={{ opacity: 0 }} className="w-full flex flex-col items-center px-2">
+        <div
+          data-in="bar-group"
+          style={{ opacity: 0 }}
+          className="w-full flex flex-col items-center px-2"
+        >
           <p className="mt-3.5 text-sm sm:text-base font-semibold tracking-[0.04em] text-[#FCEAD0]">
             Loading the Experience…
           </p>

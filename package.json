@@ -1,8 +1,8 @@
 {
-  "name": "hackothsava-2027",
+  "name": "hackotsava-2027",
   "version": "1.0.0",
   "private": true,
-  "description": "Hackothsava 2027 — A National Level Hackathon at SMVITM, Udupi. Interactive scroll invitation and modern Next.js landing experience.",
+  "description": "Hackotsava 2027 — A National Level Hackathon at SMVITM, Udupi. Interactive scroll invitation and modern Next.js landing experience.",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
