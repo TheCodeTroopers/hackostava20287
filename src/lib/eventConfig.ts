@@ -6,12 +6,12 @@ export const EVENT_CONFIG = {
   inviteLine: "You are Cordially Invited to",
   kicker: "A National Level Hackathon",
   tagline: "Imagine • Create • Celebrate",
-  dateLabel: "Mar 12 – 13, 2027",
+  dateLabel: "Dates Coming Soon",
   venue: "SMVITM, Udupi",
   venueFull: "Shri Madhwa Vadiraja Institute of Technology & Management, Bantakal, Udupi",
   targetIso: "2027-03-12T00:00:00+05:30",
   countdownStartIso: "2027-01-01T00:00:00+05:30",
-  registrationOpenLabel: "Registrations open Jan 1, 2027",
+  registrationOpenLabel: "Registrations Opening Soon",
   notifyFormUrl: "https://forms.gle/replace-with-hackotsava-notify-form",
   contactEmail: "hackotsava@sode-edu.in",
   contactPhone: "+91 820 258 9182",
@@ -70,27 +70,27 @@ export const CHALLENGES = [
 
 export const TIMELINE_STEPS = [
   {
-    date: "Jan 25, 2027",
+    date: "Coming Soon",
     title: "Scroll Opens — Registrations Live",
     description: "Team registrations, abstract submissions, and problem statement dossiers unlock nationwide.",
   },
   {
-    date: "Feb 27, 2027",
+    date: "Phase II",
     title: "Shortlist Announcement",
     description: "Top national student teams shortlisted by industry mentors and faculty review panels.",
   },
   {
-    date: "Mar 12, 2027 · 09:00 AM",
+    date: "Day 1 · Kickoff",
     title: "Utsava Inauguration & Kickoff",
-    description: "Check-in at SMVITM Bantakal, keynote welcome, and the 36-hour national build begins.",
+    description: "Check-in at SMVITM Bantakal, keynote welcome, and the national build sprint begins.",
   },
   {
-    date: "Mar 12, 2027 · Evening",
+    date: "Day 1 · Evening",
     title: "Mentor Checkpoints & Mid-Eval",
     description: "Live architecture reviews, coastal evening cultural break, and overnight sprint support.",
   },
   {
-    date: "Mar 13, 2027",
+    date: "Day 2 · Finale",
     title: "Grand Jury Pitch & Valedictory",
     description: "Working demos on stage, prize distribution, and partner incubation fast-tracks.",
   },
@@ -110,7 +110,7 @@ export const FAQS = [
   },
   {
     q: "When do official registrations open?",
-    a: "Full portal registration opens on January 25, 2027. Use the Notify Me button on the invitation scroll or homepage to receive the early link first.",
+    a: "Official registration dates will be announced soon. Use the Notify Me button on the invitation scroll or homepage to receive the early link first.",
   },
   {
     q: "Where is the venue located?",

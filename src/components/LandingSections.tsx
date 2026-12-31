@@ -36,7 +36,7 @@ export function LandingSections({
 
   const handleShare = () => {
     const url = typeof window !== "undefined" ? window.location.origin : EVENT_CONFIG.siteUrl;
-    const text = `Join us at Hackotsava 2027 (Mar 12 – 13, 2027 · SMVITM, Udupi). Unseal the scroll: ${url}`;
+    const text = `Join us at Hackotsava 2027 · SMVITM, Udupi. Unseal the scroll: ${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
@@ -60,7 +60,7 @@ export function LandingSections({
           <p className="text-base sm:text-lg leading-relaxed text-[#4C2A1F]">
             Hosted in the temple town and coastal innovation corridor of Udupi,{" "}
             <strong className="font-extrabold text-[#3B1010]">{EVENT_CONFIG.name}</strong> brings together
-            student builders, researchers, and designers from across India for a 36-hour sprint
+            student builders, researchers, and designers from across India for an intensive build sprint
             solving grounded regional and national challenges.
           </p>
         </div>
@@ -69,8 +69,8 @@ export function LandingSections({
           {[
             {
               icon: Clock,
-              value: "36 Hours",
-              label: "Non-stop Building",
+              value: "Non-stop",
+              label: "Build Sprint",
               desc: "Mentor check-ins, midnight chai, and live hardware/cloud support.",
             },
             {
@@ -163,7 +163,7 @@ export function LandingSections({
                     onClick={onOpenNotify}
                     className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold text-[#5C0607] hover:text-[#8A3D05] transition-colors self-start"
                   >
-                    <span>Get full dossier on Jan 1</span>
+                    <span>Get notified when live</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
                 </div>

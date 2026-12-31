@@ -47,12 +47,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Hackotsava 2027 — A National Level Hackathon | SMVITM, Udupi",
   description:
-    "You are cordially invited to Hackotsava 2027 (Mar 12 - 13, 2027) at SMVITM, Udupi. Imagine • Create • Celebrate",
+    "You are cordially invited to Hackotsava 2027 at SMVITM, Udupi. Imagine • Create • Celebrate",
   metadataBase: new URL(EVENT_CONFIG.siteUrl),
   openGraph: {
     title: "Hackotsava 2027 — A National Level Hackathon",
     description:
-      "Mar 12 - 13, 2027 · SMVITM, Udupi. Unseal your invitation to Coastal Karnataka's flagship national hackathon.",
+      "SMVITM, Udupi. Unseal your invitation to Coastal Karnataka's flagship national hackathon.",
     type: "website",
     locale: "en_IN",
     images: [
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Hackotsava 2027 — SMVITM, Udupi",
-    description: "Imagine • Create • Celebrate · Mar 12 – 13, 2027",
+    description: "Imagine • Create • Celebrate · SMVITM, Udupi",
     images: ["/assets/hero-backdrop.jpg"],
   },
   icons: {
