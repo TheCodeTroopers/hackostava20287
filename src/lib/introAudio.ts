@@ -67,7 +67,7 @@ export class IntroAudioEngine {
   }
 
   private async preloadOptionalBuffers(): Promise<void> {
-    if (!this.ctx) return;
+    if (!this.ctx || !INTRO_CONFIG.useCustomAudio) return;
     const entries = Object.entries(INTRO_CONFIG.audioUrls) as [IntroSoundKey, string][];
     await Promise.all(
       entries.map(async ([key, url]) => {

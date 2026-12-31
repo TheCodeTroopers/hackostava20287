@@ -117,7 +117,7 @@ export function CinematicIntro({
   const theatreLayerRef = useRef<HTMLDivElement | null>(null);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
   const legacyGroupRef = useRef<HTMLDivElement | null>(null);
-  const legacySheenRef = useRef<HTMLSpanElement | null>(null);
+  const legacySheenRef = useRef<HTMLHeadingElement | null>(null);
 
   const curtainLeftRef = useRef<HTMLDivElement | null>(null);
   const curtainRightRef = useRef<HTMLDivElement | null>(null);
@@ -858,12 +858,8 @@ export function CinematicIntro({
             (1 - lpIn) * 18
           ).toFixed(2)}px, 0) scale(${(0.95 + dollyP * 0.09).toFixed(3)})`;
           if (legacySheenRef.current) {
-            const shP = clamp01((t - (scenes.legacy.start + 0.35)) / 1.3);
-            legacySheenRef.current.style.transform = `translate3d(${(
-              -120 +
-              shP * 340
-            ).toFixed(1)}%, 0, 0) skewX(-22deg)`;
-            legacySheenRef.current.style.opacity = `${(Math.sin(shP * Math.PI) * 0.72).toFixed(3)}`;
+            const shP = clamp01((t - (scenes.legacy.start + 0.35)) / 1.35);
+            legacySheenRef.current.style.backgroundPosition = `${(125 - shP * 150).toFixed(1)}% 50%`;
           }
         } else {
           legacyGroupRef.current.style.opacity = "0";
@@ -891,17 +887,19 @@ export function CinematicIntro({
           curtainLeftRef.current.style.transform = "translate3d(-104%, 0, 0)";
           curtainRightRef.current.style.transform = "translate3d(104%, 0, 0)";
         } else if (t < scenes.exit.start) {
+          const restPct = cw < 768 ? 90 : 78;
           const fP = easeOutCubic((t - (scenes.legacy.start - 0.35)) / 0.72);
-          const pct = 104 - fP * 26;
+          const pct = 104 - fP * (104 - restPct);
           curtainLeftRef.current.style.opacity = "1";
           curtainRightRef.current.style.opacity = "1";
           curtainLeftRef.current.style.transform = `translate3d(-${pct.toFixed(2)}%, 0, 0)`;
           curtainRightRef.current.style.transform = `translate3d(${pct.toFixed(2)}%, 0, 0)`;
         } else if (t < scenes.exit.closeEnd) {
+          const restPct = cw < 768 ? 90 : 78;
           const cP = easeInOutCubic(
             (t - scenes.exit.start) / (scenes.exit.closeEnd - scenes.exit.start)
           );
-          const pct = 78 * (1 - cP);
+          const pct = restPct * (1 - cP);
           curtainLeftRef.current.style.transform = `translate3d(-${pct.toFixed(2)}%, 0, 0)`;
           curtainRightRef.current.style.transform = `translate3d(${pct.toFixed(2)}%, 0, 0)`;
         } else if (t < scenes.exit.openStart) {
@@ -1013,7 +1011,7 @@ export function CinematicIntro({
               handleStartWithSound();
             }
           }}
-          aria-label="Tap to enter"
+          aria-label="Click to begin"
           className="group absolute inset-0 z-50 flex flex-col items-center justify-center px-6 text-center cursor-pointer focus-visible:outline-none"
         >
           {/* Ambient softly rotating golden compass rings */}
@@ -1027,10 +1025,10 @@ export function CinematicIntro({
             <circle cx="300" cy="300" r="192" stroke="#FFE4A6" strokeWidth="1" strokeDasharray="64 36" opacity="0.45" />
           </svg>
 
-          <span className="relative z-10 inline-flex items-center gap-2.5 rounded-full border border-[#F2C379]/85 bg-[#46090A]/85 px-7 sm:px-8 py-3 sm:py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-[0.22em] text-[#FFF1D4] shadow-[0_0_28px_rgba(242,178,78,0.28),0_10px_24px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:scale-[1.04] group-hover:border-[#FFE8B0] group-hover:bg-[#5E0E0E] group-active:scale-[0.98]">
-            <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#F2C379] text-[#F2C379] shrink-0" />
-            <span className="sm:hidden">Tap to Enter</span>
-            <span className="hidden sm:inline">Click to Enter</span>
+          <span className="relative z-10 inline-flex min-h-[54px] sm:min-h-[60px] items-center justify-center gap-3 rounded-full border-[1.5px] border-[#FFF6D6] bg-gradient-to-b from-[#FFF1C2] via-[#F4B95E] to-[#DA8E36] px-8 sm:px-11 py-3 sm:py-3.5 text-[1.05rem] sm:text-[1.22rem] font-extrabold tracking-[0.02em] text-[#2B0705] shadow-[0_0_38px_rgba(242,178,78,0.48),0_12px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,252,235,0.9)] transition-[transform,filter,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] group-hover:brightness-[1.05] group-hover:shadow-[0_0_48px_rgba(255,198,96,0.68),0_14px_30px_rgba(0,0,0,0.58)] group-active:scale-[0.98]">
+            <Play className="w-4 h-4 sm:w-[18px] sm:h-[18px] fill-[#2B0705] text-[#2B0705] shrink-0" />
+            <span className="sm:hidden">Tap to Begin</span>
+            <span className="hidden sm:inline">Click to Begin</span>
           </span>
         </div>
       )}
@@ -1086,7 +1084,7 @@ export function CinematicIntro({
 
             <div
               ref={searchBarRef}
-              className="relative w-full h-[58px] sm:h-[70px] rounded-full border-[2px] border-[#FFE0A3] bg-[linear-gradient(180deg,rgba(62,14,12,0.9)_0%,rgba(34,6,6,0.92)_100%)] flex items-center pl-5 pr-2.5 sm:pl-7 sm:pr-3 shadow-[0_0_28px_rgba(242,182,90,0.52),0_0_68px_rgba(222,126,38,0.24),inset_0_0_18px_rgba(255,212,130,0.16)] will-change-transform"
+              className="relative w-full h-[52px] xs:h-[58px] sm:h-[70px] rounded-full border-[2px] border-[#FFE0A3] bg-[linear-gradient(180deg,rgba(62,14,12,0.9)_0%,rgba(34,6,6,0.92)_100%)] flex items-center pl-3.5 pr-1.5 xs:pl-5 xs:pr-2.5 sm:pl-7 sm:pr-3 shadow-[0_0_28px_rgba(242,182,90,0.52),0_0_68px_rgba(222,126,38,0.24),inset_0_0_18px_rgba(255,212,130,0.16)] will-change-transform"
             >
               {/* Luminous golden comet speed-trail streaking LEFT behind the flying bar */}
               <div
@@ -1108,7 +1106,7 @@ export function CinematicIntro({
                 <line x1="16.5" y1="16.5" x2="21" y2="21" />
               </svg>
 
-              <div className="flex-1 flex items-center min-w-0 font-sans font-bold text-[1.15rem] xs:text-[1.35rem] sm:text-[1.78rem] tracking-[0.02em] text-[#FFF4DA] whitespace-nowrap overflow-hidden">
+              <div className="flex-1 flex items-center min-w-0 font-sans font-bold text-[clamp(0.95rem,4.4vw,1.78rem)] tracking-[0.02em] text-[#FFF4DA] whitespace-nowrap overflow-hidden">
                 <span>{typedText}</span>
                 <span
                   aria-hidden="true"
@@ -1210,27 +1208,89 @@ export function CinematicIntro({
         <div
           ref={projectorLayerRef}
           style={{ visibility: "hidden", opacity: 0 }}
-          className="pointer-events-none absolute inset-0 z-30 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-[6vw] lg:gap-[8vw] px-5 sm:px-8 pb-16 pt-6 overflow-hidden"
+          className="pointer-events-none absolute inset-0 z-30 flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-6 md:gap-[5vw] lg:gap-[8vw] px-4 sm:px-8 pb-[max(3.75rem,calc(env(safe-area-inset-bottom)+3rem))] pt-[max(1.25rem,env(safe-area-inset-top))] overflow-hidden bg-[radial-gradient(ellipse_92%_66%_at_50%_46%,#631712_0%,#34090A_56%,#170304_100%)]"
         >
-          {/* Bespoke hand-painted royal vintage movie-theatre screening hall interior backdrop */}
+          {/* Desktop/Tablet bespoke full-bleed royal vintage screening hall */}
           {!cinemaHallBroken && (
             <img
               src={INTRO_CONFIG.assets.cinemaHall}
               alt=""
               aria-hidden="true"
               onError={() => setCinemaHallBroken(true)}
-              className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center brightness-[1.46] saturate-[1.18] contrast-[1.04] select-none"
+              className="hidden md:block pointer-events-none absolute inset-0 w-full h-full object-cover object-center brightness-[1.46] saturate-[1.18] contrast-[1.04] select-none"
             />
           )}
+
+          {/* Mobile responsive royal theatre room: crisp un-cropped ceiling cornice + side pilasters + soft floor glow */}
+          <div aria-hidden="true" className="md:hidden pointer-events-none absolute inset-0 overflow-hidden">
+            {!cinemaHallBroken && (
+              <div
+                className="absolute inset-x-0 top-0 w-full overflow-hidden"
+                style={{
+                  maskImage: "linear-gradient(to bottom, black 0%, black 58%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 58%, transparent 100%)",
+                }}
+              >
+                <img
+                  src={INTRO_CONFIG.assets.cinemaHall}
+                  alt=""
+                  onError={() => setCinemaHallBroken(true)}
+                  className="w-full h-auto max-h-[16dvh] object-cover object-top brightness-[1.4] saturate-[1.16] select-none"
+                />
+              </div>
+            )}
+            {/* Subtle ornate gold wall moldings framing the mobile screening hall symmetrically */}
+            <div className="absolute inset-y-0 left-2.5 w-px bg-gradient-to-b from-[#D99B48]/45 via-[#C48236]/22 to-[#6E3614]/10" />
+            <div className="absolute inset-y-0 left-4 w-px bg-gradient-to-b from-[#FFE0A3]/20 via-[#C48236]/10 to-transparent" />
+            <div className="absolute inset-y-0 right-2.5 w-px bg-gradient-to-b from-[#D99B48]/45 via-[#C48236]/22 to-[#6E3614]/10" />
+            <div className="absolute inset-y-0 right-4 w-px bg-gradient-to-b from-[#FFE0A3]/20 via-[#C48236]/10 to-transparent" />
+            {/* Warm subtle stage floor horizon glow grounded cleanly above bottom controls */}
+            <div className="absolute inset-x-0 bottom-[10dvh] h-28 bg-[radial-gradient(ellipse_78%_55%_at_50%_68%,rgba(232,158,64,0.16)_0%,transparent_76%)]" />
+          </div>
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_48%,rgba(84,18,14,0.06)_0%,rgba(34,6,6,0.22)_70%,rgba(18,3,4,0.44)_100%)]"
           />
 
-          {/* Vintage 90s Dual-Reel Projector facing angled screen across dark theatre air gap */}
+          {/* Mobile-only centered overhead cinema booth lamp + silky conic volumetric light (zero sharp polygon seams!) */}
+          <div
+            ref={mobileBeamRef}
+            aria-hidden="true"
+            className="md:hidden pointer-events-none fixed inset-x-0 top-0 z-10 flex flex-col items-center overflow-hidden"
+            style={{ height: "58dvh", opacity: 0 }}
+          >
+            {/* Glowing tungsten projection aperture jewel centered at top theatre arch */}
+            <div className="relative z-20 mt-[max(0.5rem,env(safe-area-inset-top))] flex items-center justify-center">
+              <span className="block h-2.5 w-10 rounded-full bg-gradient-to-b from-[#6B3818] via-[#D89A48] to-[#52240D] border border-[#FFE4A6]/70 shadow-[0_0_24px_rgba(255,212,126,0.92)]" />
+              <span
+                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-28 w-28 rounded-full"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(255,250,224,0.92) 0%, rgba(255,204,110,0.42) 32%, rgba(242,158,52,0.12) 60%, transparent 100%)",
+                  mixBlendMode: "screen",
+                }}
+              />
+            </div>
+
+            {/* Single continuous feathered volumetric beam fan — bright center melting seamlessly into darkness */}
+            <div
+              className="pointer-events-none absolute inset-x-0 top-3 h-full"
+              style={{
+                background:
+                  "conic-gradient(from 0deg at 50% 0%, transparent 136deg, rgba(242,172,78,0.08) 149deg, rgba(255,218,140,0.28) 166deg, rgba(255,244,206,0.52) 180deg, rgba(255,218,140,0.28) 194deg, rgba(242,172,78,0.08) 211deg, transparent 224deg)",
+                maskImage: "linear-gradient(to bottom, black 0%, black 64%, transparent 100%)",
+                WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 64%, transparent 100%)",
+                filter: "blur(8px)",
+                mixBlendMode: "screen",
+              }}
+            />
+          </div>
+
+          {/* Desktop/Tablet Vintage 90s Dual-Reel Projector facing angled screen across dark theatre air gap */}
           <div
             ref={projectorBodyRef}
-            className="relative z-10 shrink-0 w-[144px] xs:w-[164px] sm:w-[196px] md:w-[27vw] md:max-w-[350px] will-change-transform"
+            className="hidden md:block relative z-10 shrink-0 md:w-[min(27vw,350px,46dvh)] will-change-transform"
           >
             <div className="relative aspect-square w-full">
               {!projectorBroken ? (
@@ -1254,7 +1314,7 @@ export function CinematicIntro({
               <div
                 ref={lensFlareRef}
                 aria-hidden="true"
-                className="hidden md:block absolute left-[81.5%] top-[62.5%] w-16 h-16 rounded-full"
+                className="absolute left-[81.5%] top-[62.5%] w-16 h-16 rounded-full"
                 style={{
                   background:
                     "radial-gradient(circle, rgba(255,248,216,0.96) 0%, rgba(255,198,92,0.58) 38%, rgba(242,148,42,0.14) 68%, transparent 100%)",
@@ -1266,7 +1326,7 @@ export function CinematicIntro({
               <div
                 ref={beamRef}
                 aria-hidden="true"
-                className="hidden md:block pointer-events-none absolute left-[81%] top-[62.5%] w-[24vw] max-w-[360px] h-[54vh] max-h-[500px] -translate-y-1/2 origin-left"
+                className="pointer-events-none absolute left-[81%] top-[62.5%] w-[24vw] max-w-[360px] h-[54vh] max-h-[500px] -translate-y-1/2 origin-left"
                 style={{
                   background:
                     "linear-gradient(90deg, rgba(255,232,168,0.68) 0%, rgba(242,184,84,0.34) 44%, rgba(242,162,62,0.12) 82%, transparent 100%)",
@@ -1276,24 +1336,10 @@ export function CinematicIntro({
                 }}
               />
             </div>
-
-            {/* Mobile downward volumetric beam crossing cleanly to top edge of tilted screen */}
-            <div
-              ref={mobileBeamRef}
-              aria-hidden="true"
-              className="md:hidden pointer-events-none mx-auto -mt-1 h-11 w-[86vw] max-w-[360px]"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(255,232,168,0.62) 0%, rgba(242,178,78,0.22) 68%, transparent 100%)",
-                clipPath: "polygon(43% 0%, 57% 0%, 100% 100%, 0% 100%)",
-                filter: "blur(7px)",
-                mixBlendMode: "screen",
-              }}
-            />
           </div>
 
           {/* REAL ANGLED 3D MOVIE-THEATRE PROJECTION SCREEN (velvet-black bezel, brass trim, wall bounce, floor glow — NO side sprockets!) */}
-          <div className="relative z-20 w-full max-w-[348px] sm:max-w-[460px] md:max-w-none md:w-[50vw] md:max-w-[680px]">
+          <div className="relative z-20 mt-14 md:mt-0 w-full max-w-[min(92vw,372px)] sm:max-w-[460px] md:max-w-[min(50vw,680px,calc(68dvh*16/9))] md:w-full">
             {/* Warm ambient projection bounce illuminating the dark maroon theatre wall behind the screen */}
             <div
               aria-hidden="true"
@@ -1396,11 +1442,11 @@ export function CinematicIntro({
                 </div>
 
                 {/* MINIMAL VINTAGE-FRAMED ARCHIVAL PHOTO centered on the warm weathered cinema screen */}
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 sm:p-6">
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-2.5 sm:p-5 md:p-6">
                   <div
                     ref={reelFrameRef}
                     style={{ opacity: 0 }}
-                    className="relative w-[68%] sm:w-[64%] h-[72%] sm:h-[74%] p-[6px] sm:p-[9px] rounded-[4px] bg-[linear-gradient(145deg,#FAECD0_0%,#EBD1A0_55%,#D4AD72_100%)] border-[2px] border-[#5E3518] shadow-[0_14px_34px_rgba(24,8,2,0.58),0_2px_0_rgba(255,244,218,0.55),inset_0_0_0_1px_rgba(94,53,24,0.45)]"
+                    className="relative w-[78%] sm:w-[70%] md:w-[64%] h-[78%] sm:h-[74%] p-[5px] sm:p-[8px] md:p-[9px] rounded-[4px] bg-[linear-gradient(145deg,#FAECD0_0%,#EBD1A0_55%,#D4AD72_100%)] border-[2px] border-[#5E3518] shadow-[0_14px_34px_rgba(24,8,2,0.58),0_2px_0_rgba(255,244,218,0.55),inset_0_0_0_1px_rgba(94,53,24,0.45)]"
                   >
                     {/* Ornate antique-gold vintage corner photo-mount brackets */}
                     <span aria-hidden="true" className="pointer-events-none absolute -top-[2px] -left-[2px] w-3.5 h-3.5 sm:w-4 sm:h-4 border-t-[2.5px] border-l-[2.5px] border-[#D99B47]" />
@@ -1457,15 +1503,56 @@ export function CinematicIntro({
         <div
           ref={theatreLayerRef}
           style={{ visibility: "hidden", opacity: 0 }}
-          className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden pb-14"
+          className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_92%_68%_at_50%_40%,#5E1410_0%,#2C0607_58%,#140203_100%)] pb-14"
         >
           {!seatsBroken ? (
-            <img
-              src={INTRO_CONFIG.assets.theatreSeats}
-              alt=""
-              onError={() => setSeatsBroken(true)}
-              className="absolute inset-0 w-full h-full object-cover object-bottom brightness-[1.24] saturate-[1.16] select-none"
-            />
+            <>
+              {/* Desktop/Tablet full-bleed auditorium plate */}
+              <img
+                src={INTRO_CONFIG.assets.theatreSeats}
+                alt=""
+                onError={() => setSeatsBroken(true)}
+                className="hidden md:block absolute inset-0 w-full h-full object-cover object-bottom brightness-[1.24] saturate-[1.16] select-none"
+              />
+              {/* Mobile Goldilocks-scaled theatre stage & velvet seats (rich & proportioned — no tiny crumbs, no giant zoom!) */}
+              <div
+                aria-hidden="true"
+                className="md:hidden absolute inset-x-0 bottom-0 h-[66dvh] w-full overflow-hidden"
+                style={{
+                  maskImage:
+                    "linear-gradient(to top, black 0%, black 58%, transparent 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to top, black 0%, black 58%, transparent 100%)",
+                }}
+              >
+                <img
+                  src={INTRO_CONFIG.assets.theatreSeats}
+                  alt=""
+                  onError={() => setSeatsBroken(true)}
+                  className="w-full h-full object-cover object-bottom brightness-[1.2] saturate-[1.16] select-none"
+                />
+              </div>
+
+              {/* Subtle royal golden arched theatre proscenium cornice across top on mobile */}
+              <svg
+                viewBox="0 0 400 88"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="md:hidden pointer-events-none absolute inset-x-0 top-0 h-[11dvh] max-h-[96px] w-full opacity-85"
+                fill="none"
+              >
+                <defs>
+                  <linearGradient id="mobProscenium" x1="0" y1="0" x2="0" y2="88" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#1B0304" />
+                    <stop offset="72%" stopColor="#4A0A0B" />
+                    <stop offset="100%" stopColor="#320506" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0,0 H400 V34 Q200,88 0,34 Z" fill="url(#mobProscenium)" />
+                <path d="M0,34 Q200,88 400,34" stroke="#E5B060" strokeWidth="1.8" opacity="0.68" />
+                <path d="M0,28 Q200,80 400,28" stroke="#FFE4A6" strokeWidth="0.7" opacity="0.4" />
+              </svg>
+            </>
           ) : (
             <div
               aria-hidden="true"
@@ -1473,48 +1560,47 @@ export function CinematicIntro({
             />
           )}
 
-          {/* Volumetric overhead golden spotlight shafts */}
+          {/* Soft wide theatre stage wash + warm center halo behind title */}
           <div
             ref={spotlightRef}
             aria-hidden="true"
-            className="absolute top-0 left-1/2 -translate-x-1/2 w-[96vw] max-w-[1040px] h-[86vh]"
+            className="absolute inset-x-0 top-0 h-[82vh]"
             style={{
               background:
-                "radial-gradient(ellipse 46% 64% at 50% 0%, rgba(255,222,140,0.48) 0%, rgba(242,162,62,0.16) 44%, transparent 78%)",
+                "radial-gradient(ellipse 76% 52% at 50% 42%, rgba(255,214,132,0.24) 0%, rgba(242,158,56,0.1) 46%, transparent 76%)",
             }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[62vw] max-w-[680px] h-[78vh] opacity-30"
+            className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[110vw] md:w-[68vw] max-w-[780px] h-[62vh] opacity-25"
             style={{
               background:
-                "linear-gradient(180deg, rgba(255,226,148,0.55) 0%, rgba(242,168,62,0.12) 55%, transparent 100%)",
-              clipPath: "polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%)",
-              filter: "blur(12px)",
+                "radial-gradient(ellipse 52% 85% at 50% 0%, rgba(255,228,154,0.6) 0%, rgba(242,168,62,0.12) 55%, transparent 100%)",
+              filter: "blur(24px)",
             }}
           />
 
           <div
             ref={legacyGroupRef}
             style={{ opacity: 0 }}
-            className="relative z-10 flex flex-col items-center text-center px-6 -mt-12 sm:-mt-16 will-change-transform"
+            className="relative z-10 flex flex-col items-center text-center max-w-[90vw] px-4 sm:px-6 -mt-6 md:-mt-16 will-change-transform"
           >
-            <div className="relative overflow-hidden px-4 py-1.5">
-              <h2
-                className="font-crest italic font-bold text-[2.55rem] xs:text-[3.2rem] sm:text-[4.6rem] md:text-[5.6rem] leading-[1.16] bg-gradient-to-b from-[#FFF8DC] via-[#F4C874] to-[#C67E2B] bg-clip-text text-transparent"
-                style={{
-                  filter: "drop-shadow(0 6px 32px rgba(245, 174, 72, 0.42))",
-                }}
-              >
-                {INTRO_CONFIG.legacyLine}
-              </h2>
-              <span
-                ref={legacySheenRef}
-                aria-hidden="true"
-                style={{ opacity: 0 }}
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#FFF9E6]/85 to-transparent"
-              />
-            </div>
+            <h2
+              ref={legacySheenRef}
+              className="font-crest italic font-bold text-[clamp(2.05rem,9.4vw,5.6rem)] leading-[1.16] px-2 py-1 text-balance"
+              style={{
+                backgroundImage:
+                  "linear-gradient(110deg, #C67E2B 0%, #F4C874 28%, #FFF8DC 44%, #FFFFFF 50%, #FFF8DC 56%, #F4C874 72%, #C67E2B 100%)",
+                backgroundSize: "240% 100%",
+                backgroundPosition: "125% 50%",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+                filter: "drop-shadow(0 6px 30px rgba(245, 174, 72, 0.44))",
+              }}
+            >
+              {INTRO_CONFIG.legacyLine}
+            </h2>
             <div className="mt-4 flex items-center justify-center gap-3.5" aria-hidden="true">
               <span className="h-px w-20 sm:w-36 bg-gradient-to-r from-transparent to-[#F2B65A]" />
               <span className="h-2.5 w-2.5 rotate-45 border border-[#FFE4A6] bg-[#5C0607] shadow-[0_0_12px_rgba(255,204,116,0.75)]" />
@@ -1569,7 +1655,7 @@ export function CinematicIntro({
       />
 
       {/* ================= SAFE UTILITY CONTROLS ================= */}
-      <div className="fixed inset-x-0 bottom-6 sm:bottom-8 z-[60] flex items-center justify-between px-5 sm:px-8 pointer-events-none">
+      <div className="fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[60] flex items-center justify-between pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:px-8 pointer-events-none">
         <div>
           {started && audioBlocked && !soundReady && (
             <button

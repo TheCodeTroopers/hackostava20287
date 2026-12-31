@@ -108,23 +108,23 @@ export function NotifyModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#200505]/90 sm:bg-[#200505]/80 sm:backdrop-blur-sm overflow-y-auto"
+      className="animate-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] bg-[#200505]/90 sm:bg-[#200505]/80 sm:backdrop-blur-sm overflow-y-auto thin-scroll"
       role="dialog"
       aria-modal="true"
       aria-labelledby="notify-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative my-auto w-full max-w-md rounded-3xl border-2 border-[#DFA75E]/80 parchment-surface p-6 sm:p-8 shadow-scroll overflow-hidden"
+        className="animate-modal-card relative my-auto w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto thin-scroll rounded-3xl border-2 border-[#DFA75E]/80 parchment-surface p-5 sm:p-8 shadow-scroll"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute inset-0 paper-grain-overlay opacity-70" aria-hidden="true" />
+        <div className="absolute inset-0 paper-grain-overlay opacity-70 pointer-events-none" aria-hidden="true" />
         <button
           ref={closeBtnRef}
           type="button"
           onClick={onClose}
           aria-label="Close notification form"
-          className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#C99156]/60 bg-[#FFF6E6]/85 text-[#3B1010] hover:bg-[#5C0607] hover:text-[#FBEDD6] transition-colors"
+          className="absolute right-3.5 top-3.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C99156]/60 bg-[#FFF6E6]/90 text-[#3B1010] hover:bg-[#5C0607] hover:text-[#FBEDD6] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -208,7 +208,7 @@ export function NotifyModal({
                       placeholder="e.g. Aarav Shetty"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full rounded-xl border border-[#C68D51]/70 bg-[#FFF9ED] pl-10 pr-4 py-2.5 text-sm font-semibold text-[#36120E] placeholder:text-[#9C7B63]/75 focus:border-[#5C0607] focus:outline-none focus:ring-2 focus:ring-[#DEA975]/60 transition"
+                      className="w-full min-h-[44px] rounded-xl border border-[#C68D51]/70 bg-[#FFF9ED] pl-10 pr-4 py-2.5 text-base sm:text-sm font-semibold text-[#36120E] placeholder:text-[#9C7B63]/75 focus:border-[#5C0607] focus:outline-none focus:ring-2 focus:ring-[#DEA975]/60 transition"
                     />
                   </div>
                 </div>
@@ -231,7 +231,7 @@ export function NotifyModal({
                       placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-xl border border-[#C68D51]/70 bg-[#FFF9ED] pl-10 pr-4 py-2.5 text-sm font-semibold text-[#36120E] placeholder:text-[#9C7B63]/75 focus:border-[#5C0607] focus:outline-none focus:ring-2 focus:ring-[#DEA975]/60 transition"
+                      className="w-full min-h-[44px] rounded-xl border border-[#C68D51]/70 bg-[#FFF9ED] pl-10 pr-4 py-2.5 text-base sm:text-sm font-semibold text-[#36120E] placeholder:text-[#9C7B63]/75 focus:border-[#5C0607] focus:outline-none focus:ring-2 focus:ring-[#DEA975]/60 transition"
                     />
                   </div>
                 </div>
@@ -253,7 +253,7 @@ export function NotifyModal({
                       placeholder="e.g. SMVITM, Udupi"
                       value={college}
                       onChange={(e) => setCollege(e.target.value)}
-                      className="w-full rounded-xl border border-[#C68D51]/70 bg-[#FFF9ED] pl-10 pr-4 py-2.5 text-sm font-semibold text-[#36120E] placeholder:text-[#9C7B63]/75 focus:border-[#5C0607] focus:outline-none focus:ring-2 focus:ring-[#DEA975]/60 transition"
+                      className="w-full min-h-[44px] rounded-xl border border-[#C68D51]/70 bg-[#FFF9ED] pl-10 pr-4 py-2.5 text-base sm:text-sm font-semibold text-[#36120E] placeholder:text-[#9C7B63]/75 focus:border-[#5C0607] focus:outline-none focus:ring-2 focus:ring-[#DEA975]/60 transition"
                     />
                   </div>
                 </div>

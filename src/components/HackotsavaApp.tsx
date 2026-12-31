@@ -81,7 +81,7 @@ export function HackotsavaApp() {
   };
 
   return (
-    <main className="relative min-h-screen w-full overflow-x-clip">
+    <main className="relative min-h-[100dvh] w-full overflow-x-clip">
       {/* Full homepage code preserved intact — unlinked while COMING_SOON_ONLY is true */}
       {!COMING_SOON_ONLY && (
         <>

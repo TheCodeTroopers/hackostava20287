@@ -23,6 +23,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
     background-color: var(--maroon-bg);
     color: var(--ink-primary);
     -webkit-font-smoothing: antialiased;
@@ -32,9 +33,72 @@
 
   body {
     overflow-x: clip;
+    overscroll-behavior-y: none;
     font-family: var(--font-nunito), system-ui, sans-serif;
     background-color: var(--parchment-soft);
   }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Container-query sizing context for mathematically locked 16:9 Glimpse scaling */
+.glimpse-canvas {
+  container-type: size;
+}
+
+/* Discreet parchment-toned scrollbar for rare overflow on very short/small screens */
+.thin-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(186, 129, 66, 0.55) transparent;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(186, 129, 66, 0.55);
+  border-radius: 999px;
+}
+
+/* GPU-composited modal & lightbox entrance choreography */
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modal-card {
+  animation: modalCardIn 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Exact cold-press watercolor parchment paper texture layered seamlessly everywhere */
@@ -546,6 +610,8 @@
   .animate-beacon,
   .animate-ember,
   .animate-plaque-sheen,
+  .animate-modal-backdrop,
+  .animate-modal-card,
   .btn-notify-gold::before {
     animation: none !important;
   }

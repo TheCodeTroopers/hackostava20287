@@ -326,9 +326,10 @@ export function ScrollExperience({
     }
   }, []);
 
-  // Responsive checks: horizontal Coming Soon scroll (>= 768px) & 16:9 Glimpse canvas (>= 1024px)
+  // Responsive checks: horizontal Coming Soon scroll (>= 768px & >= 520px tall so rotated phones stay readable!)
+  // & 16:9 Glimpse canvas (>= 1024px)
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia("(min-width: 768px) and (min-height: 520px)");
     const mqWide = window.matchMedia("(min-width: 1024px)");
     const sync = () => {
       setIsDesktop(mq.matches);
@@ -1163,7 +1164,9 @@ export function ScrollExperience({
 
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
-        const useDesktop = window.matchMedia("(min-width: 768px)").matches;
+        const useDesktop = window.matchMedia(
+          "(min-width: 768px) and (min-height: 520px)",
+        ).matches;
         const sheet = useDesktop
           ? desktopSheetRef.current
           : mobileSheetRef.current;
@@ -1620,7 +1623,9 @@ export function ScrollExperience({
     glimpseTlRef.current?.kill();
     setGlimpseState("closing");
 
-    const useDesktop = window.matchMedia("(min-width: 768px)").matches;
+    const useDesktop = window.matchMedia(
+      "(min-width: 768px) and (min-height: 520px)",
+    ).matches;
     const sheet = useDesktop ? desktopSheetRef.current : mobileSheetRef.current;
     const rollerA = useDesktop ? leftRollerRef.current : topRollerRef.current;
     const rollerB = useDesktop
@@ -1919,7 +1924,9 @@ export function ScrollExperience({
 
     const reopenComingSoon = () => {
       setGlimpseState("returning");
-      const useDesktop = window.matchMedia("(min-width: 768px)").matches;
+      const useDesktop = window.matchMedia(
+        "(min-width: 768px) and (min-height: 520px)",
+      ).matches;
       const sheet = useDesktop
         ? desktopSheetRef.current
         : mobileSheetRef.current;
@@ -2166,7 +2173,7 @@ export function ScrollExperience({
 
         {/* Host institution crest badge — top-left corner on tablet/desktop only (mobile renders SMVITM inline inside the scroll beside the Hackotsava crest) */}
         {preloaderDone && glimpseState !== "open" && (
-          <div className="pointer-events-none hidden md:block fixed top-3.5 left-4 lg:top-4 lg:left-5 z-[35]">
+          <div className="pointer-events-none hidden md:block fixed top-[max(0.875rem,env(safe-area-inset-top))] left-[max(1rem,env(safe-area-inset-left))] lg:top-[max(1rem,env(safe-area-inset-top))] lg:left-[max(1.25rem,env(safe-area-inset-left))] z-[35]">
             <div
               title="SMVITM, Udupi"
               className="pointer-events-auto flex h-[clamp(56px,6vw,78px)] w-[clamp(56px,6vw,78px)] items-center justify-center rounded-[clamp(12px,1.2vw,16px)] border-[1.5px] border-[#EAB874]/85 bg-[#FCEBC8]/95 p-[clamp(7px,0.7vw,10px)] shadow-[0_8px_22px_rgba(12,2,2,0.5),inset_0_1px_0_rgba(255,250,235,0.9)] transition-transform duration-300 hover:scale-105"
@@ -2339,7 +2346,7 @@ export function ScrollExperience({
                   type="button"
                   onClick={handleUnseal}
                   disabled={!assetsReady || !hasDropped || stage !== "sealed"}
-                  className="animate-tap-hint inline-flex items-center gap-2 rounded-full border border-[#F0BC72]/80 bg-[#4A0B0A]/95 sm:bg-[#4A0B0A]/85 px-5 sm:px-6 py-2 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.16em] text-[#FFF1D6] leading-[1.3] shadow-[0_0_22px_rgba(232,168,78,0.28),0_8px_18px_rgba(12,2,2,0.55)] sm:backdrop-blur-[2px] hover:border-[#FFE7AD] hover:bg-[#6B1210] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                  className="animate-tap-hint inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#F0BC72]/80 bg-[#4A0B0A]/95 sm:bg-[#4A0B0A]/85 px-5 sm:px-6 py-2 text-xs sm:text-[13px] font-extrabold uppercase tracking-[0.16em] text-[#FFF1D6] leading-[1.3] shadow-[0_0_22px_rgba(232,168,78,0.28),0_8px_18px_rgba(12,2,2,0.55)] sm:backdrop-blur-[2px] hover:border-[#FFE7AD] hover:bg-[#6B1210] hover:text-white transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer disabled:opacity-60"
                 >
                   <Sparkles
                     className="w-3.5 h-3.5 text-[#F4C878] shrink-0"
@@ -2369,13 +2376,13 @@ export function ScrollExperience({
           </div>
         )}
 
-        {/* ================= STATES 2 & 3: SCALLOPED ROYAL TEMPLE-ARCH DESKTOP SCROLL (>= 768px) ================= */}
+        {/* ================= STATES 2 & 3: SCALLOPED ROYAL TEMPLE-ARCH DESKTOP SCROLL (>= 768px & >= 520px tall) ================= */}
         {isUnrollingOrLater && isDesktop && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center px-6 pt-[72px] pb-[82px] md:px-10 md:pt-[76px] lg:px-16 lg:pt-[64px] xl:px-24">
+          <div className="absolute inset-0 z-20 flex items-center justify-center px-6 pt-[clamp(52px,8dvh,76px)] pb-[clamp(72px,10.5dvh,84px)] md:px-10 lg:px-16 xl:px-24">
             <div
               ref={desktopUnrollRef}
               style={{ opacity: stage === "unrolling" ? 0 : 1 }}
-              className="relative flex items-stretch justify-center w-full max-w-[1220px] h-[min(70dvh,560px)] md:h-[min(68dvh,550px)] lg:h-[min(74dvh,630px)]"
+              className="relative flex items-stretch justify-center w-full max-w-[1220px] h-[min(75dvh,640px)]"
             >
               {/* Thick carved Left vertical pole tucked flush against scalloped arch */}
               <div
@@ -2469,7 +2476,7 @@ export function ScrollExperience({
                   {stage === "invitation" && storyStep === 2 && (
                     <div
                       ref={inviteContentRef}
-                      className="relative z-20 h-full w-full flex flex-col items-center justify-center text-center px-6 pt-[48px] pb-[28px] md:px-8 md:pt-[50px] md:pb-[30px] lg:px-10 lg:pt-[54px] lg:pb-[32px]"
+                      className="relative z-20 h-full w-full flex flex-col items-center justify-center text-center px-6 pt-[clamp(36px,6.2dvh,54px)] pb-[clamp(18px,3.6dvh,32px)] md:px-8 lg:px-10"
                     >
                       <InvitationContent
                         guestName={guestName}
@@ -2521,12 +2528,13 @@ export function ScrollExperience({
                 {/* Bottom-center sculpted antique-gold 8-point compass rosette medallion */}
                 <RoyalCompassMedallion />
 
-                {/* Action bar dropped cleanly BELOW the compass medallion (zero touching!) */}
+                {/* Action bar dropped cleanly BELOW the compass medallion (flex-centered — zero transform conflict!) */}
                 {storyStep === 2 && (
-                  <div
-                    data-reveal="actions"
-                    className="absolute -bottom-[62px] lg:-bottom-[68px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 lg:gap-3 whitespace-nowrap"
-                  >
+                  <div className="pointer-events-none absolute inset-x-0 -bottom-[clamp(58px,7.8dvh,68px)] z-30 flex justify-center">
+                    <div
+                      data-reveal="actions"
+                      className="pointer-events-auto flex items-center justify-center gap-2 lg:gap-3 whitespace-nowrap"
+                    >
                     {!comingSoonOnly && (
                       <button
                         type="button"
@@ -2569,6 +2577,7 @@ export function ScrollExperience({
                       <Share2 className="w-3.5 h-3.5" />
                       <span>Share</span>
                     </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -2585,18 +2594,18 @@ export function ScrollExperience({
           </div>
         )}
 
-        {/* ================= STATES 2 & 3: FULLY RESPONSIVE VERTICAL MOBILE SCROLL (< 768px) ================= */}
+        {/* ================= STATES 2 & 3: FULLY RESPONSIVE VERTICAL MOBILE SCROLL (< 768px or short landscape) ================= */}
         {isUnrollingOrLater && !isDesktop && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-3 py-4 overflow-hidden">
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] overflow-hidden">
             <div
               ref={mobileUnrollRef}
               style={{ opacity: stage === "unrolling" ? 0 : 1 }}
-              className="relative w-[min(90vw,410px)] flex flex-col items-center justify-center"
+              className="relative w-[min(88vw,410px)] flex flex-col items-center justify-center"
             >
               <div
                 ref={topRollerRef}
                 aria-hidden="true"
-                className="relative z-30 w-[109%] -mb-[10px] will-change-transform"
+                className="relative z-30 w-[106%] -mb-[10px] will-change-transform"
               >
                 <ScrollRoller position="top" orientation="horizontal" />
               </div>
@@ -2607,7 +2616,7 @@ export function ScrollExperience({
                   clipPath:
                     stage === "unrolling" ? "inset(50% 0px 50% 0px)" : "none",
                 }}
-                className="relative z-20 w-full min-h-[min(54dvh,460px)] max-h-[calc(100dvh-155px)] rounded-[2px] overflow-x-hidden overflow-y-auto overscroll-contain shadow-[0_0_32px_rgba(244,184,88,0.22),0_20px_48px_rgba(12,2,2,0.72)] border-x-2 border-[#D99B52]/85 bg-[#FCEAC6] flex flex-col"
+                className="relative z-20 w-full min-h-[min(52dvh,440px)] max-h-[calc(100dvh-146px)] rounded-[2px] overflow-x-hidden overflow-y-auto overscroll-contain thin-scroll shadow-[0_0_32px_rgba(244,184,88,0.22),0_20px_48px_rgba(12,2,2,0.72)] border-x-2 border-[#D99B52]/85 bg-[#FCEAC6] flex flex-col"
               >
                 <img
                   src="/assets/invitation-parchment.jpg"
@@ -2661,7 +2670,7 @@ export function ScrollExperience({
               <div
                 ref={bottomRollerRef}
                 aria-hidden="true"
-                className="relative z-30 w-[109%] -mt-[10px] will-change-transform"
+                className="relative z-30 w-[106%] -mt-[10px] will-change-transform"
               >
                 <ScrollRoller position="bottom" orientation="horizontal" />
               </div>
@@ -3076,8 +3085,8 @@ function InvitationContent({
             data-reveal="title"
             className={`font-display leading-[1.15] sm:leading-[1.08] tracking-[0.015em] px-1.5 text-[#550809] will-change-transform ${
               wide
-                ? "text-[2.45rem] md:text-[2.75rem] lg:text-[3.95rem]"
-                : "text-[1.92rem] xs:text-[2.2rem]"
+                ? "text-[clamp(2.2rem,min(4.2vw,6.8dvh),3.95rem)]"
+                : "text-[1.78rem] xs:text-[2.2rem]"
             }`}
             style={{
               textShadow:
@@ -3106,8 +3115,8 @@ function InvitationContent({
             data-reveal="year"
             className={`font-display leading-[1.1] px-1 text-[#550809] will-change-transform ${
               wide
-                ? "text-[1.98rem] md:text-[2.2rem] lg:text-[2.95rem]"
-                : "text-[1.72rem] xs:text-[1.95rem]"
+                ? "text-[clamp(1.75rem,min(3.2vw,5.2dvh),2.95rem)]"
+                : "text-[1.58rem] xs:text-[1.95rem]"
             }`}
             style={{
               textShadow:
@@ -3130,7 +3139,7 @@ function InvitationContent({
         data-reveal="tagline"
         className={`font-crest italic font-bold leading-[1.28] px-1 text-[#3D140E] ${
           wide
-            ? "mt-0.5 text-[15.5px] lg:text-[1.2rem]"
+            ? "mt-0.5 text-[clamp(13.5px,2.1dvh,1.2rem)]"
             : "mt-1 text-xs xs:text-[13px]"
         }`}
       >
@@ -3138,25 +3147,25 @@ function InvitationContent({
       </p>
 
       {/* LARGE sculpted maroon & gold COMING SOON heraldic plaque */}
-      <div className={wide ? "mt-2 lg:mt-2.5" : "mt-2"}>
+      <div className={wide ? "mt-[clamp(4px,1.1dvh,10px)]" : "mt-2"}>
         <ComingSoonBanner compact={!wide} />
       </div>
 
       {/* Live Doomsday-style numeric countdown timer (no dates shown, tick-tick-tick audio!) */}
-      <div className={wide ? "mt-2 lg:mt-2.5" : "mt-2.5"}>
+      <div className={wide ? "mt-[clamp(5px,1.2dvh,10px)]" : "mt-2.5"}>
         <CountdownTimer variant="royal" compact={!wide} enableTickSound />
       </div>
 
       {/* Clean Coming Soon announcement headline & warm subtitle */}
       <div
-        className={`flex flex-col items-center ${wide ? "mt-2 lg:mt-2.5" : "mt-2"}`}
+        className={`flex flex-col items-center ${wide ? "mt-[clamp(5px,1.1dvh,10px)]" : "mt-2"}`}
       >
         <p
           data-reveal="announce"
           className={`font-extrabold text-[#36100B] leading-tight text-balance ${
             wide
-              ? "text-[13px] md:text-[0.9rem] lg:text-[1.1rem]"
-              : "text-xs xs:text-[13px] max-w-[270px]"
+              ? "text-[clamp(12px,min(1.3vw,1.95dvh),1.1rem)]"
+              : "text-[11.5px] xs:text-[13px] max-w-[270px]"
           }`}
         >
           The official website for Hackotsava 2027 is on its way!
@@ -3165,8 +3174,8 @@ function InvitationContent({
           data-reveal="subtitle"
           className={`font-semibold text-[#5B3222] leading-snug ${
             wide
-              ? "mt-0.5 text-[11.5px] md:text-[0.8rem] lg:text-[0.92rem]"
-              : "mt-0.5 text-[10.5px]"
+              ? "mt-0.5 text-[clamp(10.5px,min(1.1vw,1.65dvh),0.92rem)]"
+              : "mt-0.5 text-[10px] xs:text-[10.5px]"
           }`}
         >
           Stay tuned for updates, registration, challenges, and more.
@@ -3175,7 +3184,7 @@ function InvitationContent({
 
       {/* 4 warm frosted parchment feature preview tiles matching reference exactly */}
       <div
-        className={`w-full flex justify-center ${wide ? "mt-2.5 lg:mt-3" : "mt-2.5"}`}
+        className={`w-full flex justify-center ${wide ? "mt-[clamp(6px,1.3dvh,12px)]" : "mt-2.5"}`}
       >
         <ComingSoonFeatureTiles compact={!wide} />
       </div>
