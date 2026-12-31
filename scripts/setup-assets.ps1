@@ -1,5 +1,5 @@
-# Copies all 21 generated Hackothsava 2027 artworks into public/assets/
-# Run from d:\Hackothsava in PowerShell:
+# Copies all 21 generated Hackotsava 2027 artworks into public/assets/
+# Run from d:\Hackotsava in PowerShell:
 #   powershell -ExecutionPolicy Bypass -File .\scripts\setup-assets.ps1
 
 $ErrorActionPreference = "Stop"
@@ -13,10 +13,10 @@ $assetMap = @{
   "hero_backdrop_1798189959810.jpg"               = "hero-backdrop.jpg"
   "scroll_closed_1798189955950.jpg"               = "scroll-closed.jpg"
   "wax_seal_1798190007370.jpg"                    = "wax-seal.jpg"
-  "hackothsava_wax_seal_1798191058049.jpg"        = "wax-seal-embossed.jpg"
+  "hackotsava_wax_seal_1798191058049.jpg"        = "wax-seal-embossed.jpg"
   "scroll_roller_rod_1798190143247.jpg"           = "roller-rod.jpg"
   "invitation_scroll_sheet_1798190077355.jpg"     = "invitation-parchment.jpg"
-  "hackothsava_2027_crest_emblem_1798190152226.jpg" = "logo.jpg"
+  "hackotsava_2027_crest_emblem_1798190152226.jpg" = "logo.png"
   "card_weather_1798190007537.jpg"                = "card-weather.jpg"
   "card_rural_1798190006958.jpg"                  = "card-rural.jpg"
   "card_career_1798190008091.jpg"                 = "card-career.jpg"
@@ -29,7 +29,7 @@ $assetMap = @{
   "vintage_cinema_projector_1798721089152.jpg"         = "intro-projector.jpg"
   "vintage_35mm_cinema_texture_plate_1798722075400.jpg" = "intro-film-screen.jpg"
   "royal_indian_theatre_bg_1798724368339.jpg"           = "intro-cinema-hall.jpg"
-  "hackothsava_auditorium_backdrop_1798721121129.jpg"  = "intro-theatre-seats.jpg"
+  "hackotsava_auditorium_backdrop_1798721121129.jpg"  = "intro-theatre-seats.jpg"
 }
 
 $copied = 0

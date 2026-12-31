@@ -2,7 +2,7 @@
 export const COMING_SOON_ONLY = true;
 
 export const EVENT_CONFIG = {
-  name: "Hackothsava 2027",
+  name: "Hackotsava 2027",
   inviteLine: "You are Cordially Invited to",
   kicker: "A National Level Hackathon",
   tagline: "Build • Solve • Innovate for Real Impact",
@@ -12,12 +12,12 @@ export const EVENT_CONFIG = {
   targetIso: "2027-03-12T00:00:00+05:30",
   countdownStartIso: "2027-01-01T00:00:00+05:30",
   registrationOpenLabel: "Registrations open Jan 1, 2027",
-  notifyFormUrl: "https://forms.gle/replace-with-hackothsava-notify-form",
-  contactEmail: "hackothsava@sode-edu.in",
+  notifyFormUrl: "https://forms.gle/replace-with-hackotsava-notify-form",
+  contactEmail: "hackotsava@sode-edu.in",
   contactPhone: "+91 820 258 9182",
-  siteUrl: "https://hackothsava-2027.vercel.app",
-  storageKeyVisited: "hackothsava2027_visited_v1",
-  storageKeySound: "hackothsava2027_sound_v1",
+  siteUrl: "https://hackotsava-2027.vercel.app",
+  storageKeyVisited: "hackotsava2027_visited_v1",
+  storageKeySound: "hackotsava2027_sound_v1",
 } as const;
 
 export const NAV_LINKS = [
@@ -105,7 +105,7 @@ export const SPONSORS = [
 
 export const FAQS = [
   {
-    q: "Who can participate in Hackothsava 2027?",
+    q: "Who can participate in Hackotsava 2027?",
     a: "Undergraduate and postgraduate students from any recognized college or university across India may form teams of 2 to 4 builders.",
   },
   {

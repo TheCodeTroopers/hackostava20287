@@ -87,7 +87,7 @@ export function NotifyModal({
       }
 
       try {
-        window.localStorage.setItem("hackothsava2027_notified_email", trimmedEmail);
+        window.localStorage.setItem("hackotsava2027_notified_email", trimmedEmail);
       } catch {
         // ignore storage errors
       }
@@ -102,7 +102,7 @@ export function NotifyModal({
   };
 
   const shareText = encodeURIComponent(
-    `Hackothsava 2027 is coming soon to SMVITM, Udupi! Join the early-access list: ${typeof window !== "undefined" ? window.location.origin : EVENT_CONFIG.siteUrl}`
+    `Hackotsava 2027 is coming soon to SMVITM, Udupi! Join the early-access list: ${typeof window !== "undefined" ? window.location.origin : EVENT_CONFIG.siteUrl}`
   );
   const whatsappUrl = `https://wa.me/?text=${shareText}`;
 

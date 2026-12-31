@@ -299,7 +299,7 @@ export function GlimpseView({
     <div
       className="fixed inset-0 z-50 overflow-hidden bg-[#2E0708] select-none"
       role="region"
-      aria-label="Hackothsava 2027 — A Glimpse of Past Editions"
+      aria-label="Hackotsava 2027 — A Glimpse of Past Editions"
     >
       {/* Full-bleed atmospheric Coastal Karnataka backdrop */}
       <GlimpseBackdrop bgError={bgError} onBgError={() => setBgError(true)} />
@@ -416,7 +416,7 @@ export function GlimpseView({
                   {!logoError ? (
                     <img
                       src={GLIMPSE_ASSETS.logo}
-                      alt="Hackothsava 2027 crest logo"
+                      alt="Hackotsava 2027 crest logo"
                       onError={() => setLogoError(true)}
                       className="w-full h-full object-cover scale-[1.08]"
                     />
@@ -466,7 +466,7 @@ export function GlimpseView({
               >
                 <span className="inline-block">H</span>
                 <span className="font-crest font-bold tracking-[0.035em] text-[0.78em] align-[0.04em]">
-                  ACKOTHSAVA
+                  ACKOTSAVA
                 </span>{" "}
                 <span className="text-[0.88em]">2027</span>
               </h1>
@@ -717,7 +717,7 @@ export function GlimpseView({
                     <path d={filmGeom.trackEdgeBot} stroke="#FBE5B7" strokeWidth="1.5" fill="none" opacity="0.86" style={{ pointerEvents: "none" }} />
                   </g>
 
-                  {/* ================= "Ideas • Teams • Innovation • Hackothsava" (centered in bottom ribbon!) ================= */}
+                  {/* ================= "Ideas • Teams • Innovation • Hackotsava" (centered in bottom ribbon!) ================= */}
                   <g transform="translate(800 618)">
                     <path d="M-344,-1 C-322,-1 -312,-6 -296,-1 C-312,4 -322,-1 -344,-1 Z" fill="#8C5320" opacity="0.82" />
                     <path d="M-290,-1 L-280,-5 L-270,-1 L-280,3 Z" fill="none" stroke="#8C5320" strokeWidth="1.2" opacity="0.78" />
@@ -732,7 +732,7 @@ export function GlimpseView({
                       fontSize="23"
                       letterSpacing="2"
                     >
-                      Ideas • Teams • Innovation • Hackothsava
+                      Ideas • Teams • Innovation • Hackotsava
                     </text>
                     <path d="M270,-1 L280,-5 L290,-1 L280,3 Z" fill="none" stroke="#8C5320" strokeWidth="1.2" opacity="0.78" />
                     <path d="M344,-1 C322,-1 312,-6 296,-1 C312,4 322,-1 344,-1 Z" fill="#8C5320" opacity="0.82" />
@@ -959,14 +959,14 @@ export function GlimpseView({
               <circle cx="44" cy="14" r="2" fill="#FFE6AC" />
             </svg>
 
-            {/* Protruding circular Hackothsava crest logo (flex-centered wrapper — zero GSAP transform conflict!) */}
+            {/* Protruding circular Hackotsava crest logo (flex-centered wrapper — zero GSAP transform conflict!) */}
             <div className="pointer-events-none absolute inset-x-0 -top-8 z-30 flex justify-center">
               <div data-g-reveal="logo" className="h-[76px] w-[76px] xs:h-[82px] xs:w-[82px] rounded-full p-[3px] bg-gradient-to-b from-[#FFE6AA] via-[#E5A34E] to-[#8C4918] shadow-[0_10px_24px_rgba(12,2,2,0.72)]">
                 <div className="w-full h-full rounded-full overflow-hidden border-[2.5px] border-[#520607] bg-[#F7EAD2]">
                   {!logoError ? (
                     <img
                       src={GLIMPSE_ASSETS.logo}
-                      alt="Hackothsava 2027 crest logo"
+                      alt="Hackotsava 2027 crest logo"
                       onError={() => setLogoError(true)}
                       className="w-full h-full object-cover scale-[1.08]"
                     />
@@ -1079,7 +1079,7 @@ export function GlimpseView({
                   >
                     <span className="inline-block">H</span>
                     <span className="font-crest font-bold tracking-[0.045em] text-[0.76em] align-[0.05em]">
-                      ACKOTHSAVA
+                      ACKOTSAVA
                     </span>
                   </h1>
 

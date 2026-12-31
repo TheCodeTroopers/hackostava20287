@@ -961,7 +961,7 @@ export function CinematicIntro({
   return (
     <div
       role="dialog"
-      aria-label="Hackothsava 2027 Cinematic Theatre Intro"
+      aria-label="Hackotsava 2027 Cinematic Theatre Intro"
       className={`fixed inset-0 z-[70] overflow-hidden select-none transition-opacity duration-500 ${
         reducedFadeOut ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}

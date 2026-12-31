@@ -23,19 +23,19 @@ export interface ReelCue {
  */
 export const INTRO_CONFIG = {
   /** Session flag — plays once per browser session (use ?intro=1 to force replay) */
-  sessionKey: "hackothsava2027_intro_seen_v1",
+  sessionKey: "hackotsava2027_intro_seen_v1",
 
   /** Total continuous runtime in seconds */
   totalDurationS: 16.0,
 
   /** Text typed automatically inside the glowing search bar */
-  searchText: "Hackothsava 2027",
+  searchText: "Hackotsava 2027",
 
   /** Copy shown across Theatre Legacy & Title Reveal scenes */
   legacyLine: "The Legacy Returns...",
   kickerText: "A National Level Hackathon",
   titlePrefix: "H",
-  titleMain: "ACKOTHSAVA",
+  titleMain: "ACKOTSAVA",
   titleYear: "2027",
   taglineText: "Build • Solve • Innovate for Real Impact",
 
@@ -47,7 +47,7 @@ export const INTRO_CONFIG = {
     cinemaHall: "/assets/intro-cinema-hall.jpg",
     theatreSeats: "/assets/intro-theatre-seats.jpg",
     parchment: "/assets/parchment-texture.jpg",
-    logo: "/assets/logo.jpg",
+    logo: "/assets/logo.png",
   },
 
   /** Scene timing windows (in seconds, continuous — zero hard cuts) */
@@ -56,7 +56,7 @@ export const INTRO_CONFIG = {
     slash: { start: 0.0, end: 0.6 },
     /** 2. Search bar slams LEFT -> CENTER with impact boom & camera shake */
     searchBar: { start: 0.6, end: 1.15 },
-    /** 3. Auto-typing "Hackothsava 2027" with cursor + real mechanical key audio */
+    /** 3. Auto-typing "Hackotsava 2027" with cursor + real mechanical key audio */
     typing: { start: 1.15, end: 2.75 },
     /** 4. Enter key presses down with click + punch shake + golden flash */
     enter: { start: 2.75, end: 3.35 },
@@ -150,6 +150,6 @@ export function getTypedLength(t: number): number {
   const p = (t - start) / (end - start);
   return Math.min(
     INTRO_CONFIG.searchText.length,
-    Math.floor(p * INTRO_CONFIG.searchText.length) + 1
+    Math.floor(p * INTRO_CONFIG.searchText.length) + 1,
   );
 }

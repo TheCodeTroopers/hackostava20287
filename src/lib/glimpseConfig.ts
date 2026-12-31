@@ -9,7 +9,7 @@ export interface GlimpsePhoto {
 /**
  * Single source of truth for the 5 past-edition photos shown inside the
  * curved wavy film strip. Uses reliable Unsplash CDN photos for preview —
- * replace any URL here with real Hackothsava photos (e.g. "/assets/glimpse-1.jpg")
+ * replace any URL here with real Hackotsava photos (e.g. "/assets/glimpse-1.jpg")
  * whenever you're ready!
  */
 export const GLIMPSE_PHOTOS: GlimpsePhoto[] = [
@@ -53,7 +53,7 @@ export const GLIMPSE_PHOTOS: GlimpsePhoto[] = [
 export const GLIMPSE_ASSETS = {
   backdrop: "/assets/glimpse-backdrop.jpg",
   parchment: "/assets/parchment-texture.jpg",
-  logo: "/assets/logo.jpg",
+  logo: "/assets/logo.png",
   templeSketch: "/assets/glimpse-temple-sketch.jpg",
   lighthouseSketch: "/assets/glimpse-lighthouse-sketch.jpg",
 } as const;
