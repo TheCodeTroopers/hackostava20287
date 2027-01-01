@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import {
   ArrowRight,
@@ -8,6 +9,7 @@ import {
   ChevronDown,
   ChevronUp,
   Film,
+  IdCard,
   Share2,
   Sparkles,
 } from "lucide-react";
@@ -2569,6 +2571,13 @@ export function ScrollExperience({
                       <Film className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#F4C878]" />
                       <span>Glimpse</span>
                     </button>
+                    <Link
+                      href="/id-card"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/95 sm:bg-[#4C0B0A]/85 px-4 py-2 text-xs lg:text-sm font-bold text-[#FFE8BC] sm:backdrop-blur-sm shadow-[0_4px_14px_rgba(12,2,2,0.45)] hover:border-[#FFE7AD] hover:bg-[#6D1311] hover:text-white transition-colors"
+                    >
+                      <IdCard className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#F4C878]" />
+                      <span>ID Card</span>
+                    </Link>
                     <button
                       type="button"
                       onClick={handleShare}
@@ -2714,6 +2723,13 @@ export function ScrollExperience({
                   <Film className="w-3.5 h-3.5 text-[#F4C878]" />
                   <span>Glimpse</span>
                 </button>
+                <Link
+                  href="/id-card"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#F0BC72]/75 bg-[#4C0B0A]/95 sm:bg-[#4C0B0A]/90 px-3 xs:px-3.5 py-2 text-[11px] xs:text-xs font-bold text-[#FFE8BC] sm:backdrop-blur-sm shadow-[0_4px_12px_rgba(12,2,2,0.45)] whitespace-nowrap"
+                >
+                  <IdCard className="w-3.5 h-3.5 text-[#F4C878]" />
+                  <span>ID Card</span>
+                </Link>
                 <button
                   type="button"
                   onClick={handleShare}
